@@ -1,0 +1,7 @@
+impl,scenario,req_per_sec,p50_ms,p90_ms,p99_ms,non2xx,socket_errors,peak_mib,after_mib
+java,health,1991,10.87,86.76,101.52,0,0,350.5,350.5
+java,cached,4612,4.51,69.19,86.27,0,0,377.3,376.3
+java,refresh,1311,40.58,93.06,174.53,0,0,445.1,444.9
+ts,health,59062,0.79,0.89,2.12,0,0,25.1,24.2
+ts,cached,37352,1.16,1.68,7.44,0,0,76.3,83.7
+ts,refresh,2536,12.85,47.4,55.66,0,0,80.7,79.4

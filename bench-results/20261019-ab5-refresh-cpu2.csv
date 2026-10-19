@@ -1,0 +1,10 @@
+round,label,req_per_sec,p99_ms,non2xx
+1,ts-before,6495,13.44,0
+1,ts-after,6462,12.51,0
+1,java,8313,54.73,0
+2,ts-before,6609,12.26,0
+2,ts-after,6392,12.93,0
+2,java,8157,53.79,0
+3,ts-before,6493,12.43,0
+3,ts-after,6250,13.28,0
+3,java,8358,51.09,0

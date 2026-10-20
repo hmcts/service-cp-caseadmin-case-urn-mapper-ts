@@ -1,7 +1,7 @@
 // Ports CaseUrnMapperControllerIntegrationTest, ValidationIntegrationTest, CaseUrnMapperControllerTest
 // and CaseUrnMapperClientTest from the Java service.
 import type { FastifyInstance } from 'fastify';
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { BACKEND_PATH, CJSCPPUID, createTestApp, type CaseMapperResponse, type ErrorBody } from './helpers/test-app.js';
 import { StubBackend } from './helpers/stub-backend.js';
 
@@ -121,6 +121,51 @@ describe('GET /urnmapper/:case_urn', () => {
     expect((await get(`/urnmapper/${CASE_URN}`)).statusCode).toBe(500);
     stubMapping(CASE_URN, CASE_ID);
     expect((await get(`/urnmapper/${CASE_URN}`)).statusCode).toBe(200);
+  });
+
+  it('a slow lookup does not overwrite a newer refresh in the cache', async () => {
+    const OLD_ID = 'aaaaaaaa-0000-0000-0000-000000000001';
+    const NEW_ID = 'bbbbbbbb-0000-0000-0000-000000000002';
+    backend.stub(backendQuery(CASE_URN), { status: 200, body: { sourceId: CASE_URN, targetId: OLD_ID }, delayMs: 300 });
+    const slow = get(`/urnmapper/${CASE_URN}?refresh=false`);
+    await vi.waitFor(() => expect(backend.requests).toHaveLength(1));
+
+    stubMapping(CASE_URN, NEW_ID);
+    expect((await get(`/urnmapper/${CASE_URN}?refresh=true`)).json<CaseMapperResponse>().caseId).toBe(NEW_ID);
+    // The slow lookup completes last; its caller still gets the value it fetched.
+    expect((await slow).json<CaseMapperResponse>().caseId).toBe(OLD_ID);
+
+    expect((await get(`/urnmapper/${CASE_URN}?refresh=false`)).json<CaseMapperResponse>().caseId).toBe(NEW_ID);
+    expect(backend.requests).toHaveLength(2);
+  });
+
+  it.each<[string, string, string | null]>([
+    ['a number', '123', '123'],
+    ['a decimal, keeping its source text', '1.50', '1.50'],
+    ['a boolean', 'true', 'true'],
+    ['null', 'null', null],
+  ])('reads a sourceId that is %s as Jackson does', async (_name, sourceId, caseUrn) => {
+    backend.stub(backendQuery(CASE_URN), { status: 200, body: `{"sourceId":${sourceId},"targetId":"${CASE_ID}"}` });
+    const res = await get(`/urnmapper/${CASE_URN}`);
+    expect(res.statusCode).toBe(200);
+    expect(res.json()).toEqual({ caseId: CASE_ID, caseUrn });
+  });
+
+  it.each<[string, unknown]>([
+    ['sourceId is an object', { sourceId: { a: 1 }, targetId: CASE_ID }],
+    ['sourceId is an array', { sourceId: ['x'], targetId: CASE_ID }],
+    ['targetId is an object', { sourceId: CASE_URN, targetId: { a: 1 } }],
+    ['another mapped field is an object', { sourceId: CASE_URN, targetId: CASE_ID, mappingId: {} }],
+    ['createdAt is not an instant', { sourceId: CASE_URN, targetId: CASE_ID, createdAt: '2024-01-01' }],
+    ['the body is an array', [1]],
+    ['the body is not JSON', '{"sourceId":'],
+  ])('returns 500 when %s, as the Java client does', async (_name, body) => {
+    backend.stub(backendQuery(CASE_URN), { status: 200, body });
+    const res = await get(`/urnmapper/${CASE_URN}`);
+    expect(res.statusCode).toBe(500);
+    expect(res.json<ErrorBody>().message).toBe(
+      'Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]',
+    );
   });
 
   it('returns 500 when the backend returns an invalid UUID', async () => {

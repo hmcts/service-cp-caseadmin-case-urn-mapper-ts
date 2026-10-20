@@ -51,9 +51,26 @@ curl localhost:4550/urnmapper/CT98KRYCAP
 `npm run parity` sends the same requests to both services and compares status, content type and
 body. It was run against the Java jar built from `main` with both services pointing at WireMock: all
 18 requests matched, and backend 404/500, invalid UUID and upper-case UUID cases matched as well,
-including error message text.
+including error message text. Timestamps, trace ids and `/health` component details are excluded from
+the comparison.
+
+A further 21 malformed backend replies were compared by hand (a `sourceId`, `targetId` or other field
+that is an object, array, number, boolean or null; a bad `createdAt`; a body that is an array or not
+JSON). 20 matched; the missing-`targetId` case is listed below. The port reads the reply as Jackson
+reads it into `UrnMapperResponse`: numbers and booleans become strings (`1.50` becomes `"1.50"`),
+objects and arrays fail with Java's `Error while extracting response ...` 500, and `createdAt` must be
+an ISO instant or epoch number.
+
+This is a bounded check of the cases above. It does not prove full API equivalence, and concurrent
+cache updates are covered by the test suite, not by the parity script.
 
 Deliberate differences:
+
+- **A slow lookup cannot overwrite a newer refresh.** Each backend call is numbered when it starts and
+  only cached if no later call has been cached. In Java both `@Cacheable` and the refresh path write
+  when the call finishes, so a delayed lookup can replace a newer mapping.
+- A backend reply with no `targetId` returns 500 `Invalid UUID string: undefined`. Java returns 500
+  with a `NullPointerException` message (`Cannot invoke "String.length()" ...`).
 
 - An invalid `refresh` value (for example `?refresh=maybe`) returns **400**. Java returned 500
   because the type-conversion error fell through to the catch-all handler.
@@ -111,4 +128,6 @@ compares lines of code, test coverage and the scenarios each test suite covers.
   (`lib/applicationinsights.json`). Request telemetry needs `@azure/monitor-opentelemetry` added
   before this can replace it in an environment that relies on App Insights.
 - **Cache:** like Spring's default `ConcurrentMapCache`, the cache has no TTL or size limit and is
-  per pod.
+  per pod. Every distinct URN looked up stays in memory, and `refresh=false` can return a stale
+  mapping indefinitely. Agree expiry and eviction rules before production, and size memory from a
+  workload with many distinct URNs: the benchmarks use a single URN.

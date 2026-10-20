@@ -85,8 +85,57 @@ export class CaseUrnMapperClient {
       );
     }
 
-    return (await response.body.json()) as UrnMapperResponse;
+    const contentType = response.headers['content-type'];
+    return readMapping(await response.body.text(), typeof contentType === 'string' ? contentType : undefined);
   }
+}
+
+// Holds a JSON number's source text, so "1.50" can be read as the string "1.50" as Jackson does.
+class JsonNumber {
+  constructor(readonly source: string) {}
+}
+
+const STRING_FIELDS = ['mappingId', 'sourceId', 'sourceType', 'targetId', 'targetType'] as const;
+// What Jackson's InstantDeserializer accepts as text: an ISO date-time with a zone or offset.
+const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,9})?)?(Z|[+-]\d{2}(:?\d{2})?)$/i;
+
+// Reads the body as Jackson reads it into the Java UrnMapperResponse: strings are kept, numbers and
+// booleans become strings, null stays absent, unknown fields are ignored, and anything else
+// (an object, an array, malformed JSON, a createdAt that is not an instant) fails the request.
+export function readMapping(text: string, contentType = 'application/octet-stream'): UrnMapperResponse {
+  const fail = (): never => {
+    throw new Error(
+      `Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [${contentType}]`,
+    );
+  };
+  let body: unknown;
+  try {
+    body = JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+      typeof value === 'number' ? new JsonNumber(context?.source ?? String(value)) : value,
+    );
+  } catch {
+    return fail();
+  }
+  if (body === null) return {};
+  if (typeof body !== 'object' || Array.isArray(body) || body instanceof JsonNumber) return fail();
+
+  const fields = body as Record<string, unknown>;
+  const mapping: UrnMapperResponse = {};
+  for (const name of STRING_FIELDS) {
+    const value = fields[name];
+    if (value === undefined || value === null) continue;
+    if (typeof value === 'string') mapping[name] = value;
+    else if (typeof value === 'boolean') mapping[name] = String(value);
+    else if (value instanceof JsonNumber) mapping[name] = value.source;
+    else return fail();
+  }
+  const createdAt = fields.createdAt;
+  if (createdAt instanceof JsonNumber) mapping.createdAt = createdAt.source;
+  else if (typeof createdAt === 'string') {
+    if (!INSTANT.test(createdAt) || Number.isNaN(Date.parse(createdAt))) return fail();
+    mapping.createdAt = createdAt;
+  } else if (createdAt !== undefined && createdAt !== null) return fail();
+  return mapping;
 }
 
 function joinPaths(base: string, path: string): string {

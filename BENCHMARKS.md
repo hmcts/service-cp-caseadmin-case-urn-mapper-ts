@@ -241,6 +241,17 @@ on the whole backend call (`AbortSignal.timeout`), and building the backend URL 
 The difference is within run-to-run noise but was lower in every round; the per-call timer is the likely
 cause. The full runs above predate these fixes, so their TypeScript backend-path figures may be about 2% high.
 
+A second review led to two more changes: cache writes are ordered so a slow lookup cannot overwrite a newer
+refresh, and the backend reply is validated as Jackson reads it. Alternating runs on `refresh=true` at
+1 CPU, 2 rounds (`bench-results/20261020-ab6-refresh-cpu1.csv`):
+
+| Image | Mean req/s | p99 |
+|---|---|---|
+| TS before the fixes | 4,113 | 54.9 ms |
+| TS after the fixes | 4,145 (+0.8%, noise) | 54.4 ms |
+
+No measurable cost, so the figures above stand. The cached path does not run either change.
+
 ## TypeScript client and logging changes
 
 With the Java fix in place, TS was CPU-bound on the backend path: it used 158% of 2 CPUs while

@@ -14,8 +14,13 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // Cache-aside: refresh=false reads the cache and fills it on a miss; refresh=true always calls
 // the backend and overwrites the cached entry. Like Spring's default ConcurrentMapCache there is
 // no TTL or size limit, and failures are not cached.
+//
+// Each backend call takes a sequence number when it starts, and a result is cached only if no call
+// that started later has already been cached. A slow lookup therefore cannot replace the result of
+// a newer refresh. (The Java service has this race: both paths write whenever the call finishes.)
 export class CaseUrnMapperService {
-  private readonly cache = new Map<string, CaseMapperResponse>();
+  private readonly cache = new Map<string, { response: CaseMapperResponse; sequence: number }>();
+  private nextSequence = 0;
 
   constructor(
     private readonly client: CaseUrnMapperClient,
@@ -30,11 +35,14 @@ export class CaseUrnMapperService {
 
     const cached = refresh ? undefined : this.cache.get(caseUrn);
     if (cached) {
-      return cached;
+      return cached.response;
     }
 
+    const sequence = this.nextSequence++;
     const response = await this.fetchFromBackend(caseUrn);
-    this.cache.set(caseUrn, response);
+    if ((this.cache.get(caseUrn)?.sequence ?? -1) < sequence) {
+      this.cache.set(caseUrn, { response, sequence });
+    }
     this.log.info(`Case Mapper response: ${JSON.stringify(response)}`);
     return response;
   }

@@ -1,0 +1,5 @@
+round,label,req_per_sec,p99_ms,non2xx
+1,ts-before,4149,55.23,0
+1,ts-fixed,4139,54.13,0
+2,ts-before,4077,54.62,0
+2,ts-fixed,4151,54.58,0

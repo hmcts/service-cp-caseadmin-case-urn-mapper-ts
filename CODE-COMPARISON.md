@@ -4,7 +4,8 @@ Measured on 2026-10-16 against `service-cp-caseadmin-case-urn-mapper` (shallow c
 the changes in [`java-fix/`](java-fix/): the connection-reuse fix, then the code-review fixes
 for timeouts, redirects, tracing and a blank `CJSCPPUID`, with a new client integration test). The TS
 figures include the undici client, async logging, redirect handling, OpenTelemetry and the timeout
-test added after the first benchmarks. Performance figures are in [BENCHMARKS.md](BENCHMARKS.md).
+test added after the first benchmarks, and the fixes from the second review (cache write ordering and
+a Jackson-equivalent reader for the backend reply). Performance figures are in [BENCHMARKS.md](BENCHMARKS.md).
 
 ## Lines of code
 
@@ -14,22 +15,23 @@ gets its interfaces from the `api-cp-caseadmin-case-urn-mapper` jar; TS has `src
 
 | | Java files | Java code (physical) | TS files | TS code (physical) |
 |---|---|---|---|---|
-| Production code | 15 | 422 (526) | 11 | 438 (572) |
+| Production code | 15 | 422 (526) | 11 | 482 (629) |
 | Config | `application.yaml`, `logback.xml` | 73 | in `config.ts` / `logger.ts` | — |
-| Unit + integration tests | 13 | 831 (1,031) | 5 | 457 (536) |
+| Unit + integration tests | 13 | 831 (1,031) | 5 | 496 (581) |
 | Test helpers | (in test classes) | | 2 | 71 (84) |
 | API tests (docker-compose) | 2 | 62 (74) | — | — |
 | **Test : production ratio** | | **2.0 : 1** | | **1.2 : 1** |
 
-Production code is about the same size (4% larger; 3% smaller without OpenTelemetry, which Java gets from
-configuration). That is less of a difference than people often expect: the Java service is
+Production code is 14% larger in TS. Most of the gap is two things Java gets without code: OpenTelemetry
+setup (29 lines; configuration in Java) and reading the backend reply (about 40 lines in `readMapping`;
+Jackson does it from the `UrnMapperResponse` field types). Without those two, TS is about 2% smaller. That is less of a difference than people often expect: the Java service is
 already small, and the TS version adds things Java did not have (config validation, a W3C
 `traceparent` parser, explicit health endpoints that Actuator provided for free). Java gets its
 backend timeouts, redirects and trace propagation from Spring Boot configuration rather than code.
 The TS version also has fewer files because the Java repository, cache service and cache config
 became one class with a `Map`.
 
-Test code is about half the size, while covering more scenarios (below). Most of the difference
+Test code is about a third smaller, while covering more scenarios (below). Most of the difference
 is style: the Java tests are mostly Mockito unit tests per class, plus MockMvc integration tests
 that repeat much of the same ground. The TS tests are almost all HTTP-level tests against
 `app.inject()` with a stub backend.
@@ -38,11 +40,11 @@ that repeat much of the same ground. The TS tests are almost all HTTP-level test
 
 | | Java (JaCoCo) | TypeScript (V8) |
 |---|---|---|
-| Tests | 39 (+3 API tests, not run here) | 50 |
-| Line coverage | 92.6% (126/136) | 79.1% (136/172) |
-| Line coverage, excluding entry points¹ | 94.0% (125/133) | 97.1% (136/140) |
-| Branch coverage | 79.2% (19/24) | 78.9% (86/109) |
-| Method / function coverage | 97.5% (39/40) | 77.8% (35/45) |
+| Tests | 39 (+3 API tests, not run here) | 62 |
+| Line coverage | 92.6% (126/136) | 81.8% (166/203) |
+| Line coverage, excluding entry points¹ | 94.0% (125/133) | 97.1% (166/171) |
+| Branch coverage | 79.2% (19/24) | 79.2% (118/149) |
+| Method / function coverage | 97.5% (39/40) | 79.6% (39/49) |
 
 ¹ `Application.java`, `server.ts` and `telemetry.ts` only start the server and the OpenTelemetry SDK. The Java `@SpringBootTest` tests
 partly execute `Application`; the TS tests build the app with `buildApp()` and never run
@@ -53,7 +55,7 @@ Gaps that remain:
 - Java: `EncodeDecodeUtils` 50% (dead code, dropped in TS), the non-2xx branch in
   `CaseUrnMapperClient` (RestTemplate throws before it is reached) and its blank URL/path checks, and half the branches in
   `CaseUrnCacheService` and `GlobalExceptionHandler`.
-- TS: `server.ts` (startup/shutdown) and `telemetry.ts` (SDK setup, covered instead by `test/telemetry.test.ts` with the same instrumentations); the empty-URN guard in the service (lines 24–25), which
+- TS: `server.ts` (startup/shutdown) and `telemetry.ts` (SDK setup, covered instead by `test/telemetry.test.ts` with the same instrumentations); the empty-URN guard in the service (lines 32–33), which
   HTTP requests can't reach because the route returns 404 first (Java unit-tests its equivalent);
   the invalid-timeout check in `config.ts`; and the branch in `app.ts` for errors Fastify raises
   itself.
@@ -85,6 +87,8 @@ What each suite actually checks, by behaviour rather than by test count.
 | Response mapping (`sourceId` → `caseUrn`, lower-case `caseId`) | Partly | ✅ |
 | Failed lookups are not cached | ❌ | ✅ |
 | Backend returns an invalid UUID → 500 | ❌ | ✅ |
+| Malformed backend reply (object/array fields, bad `createdAt`, not JSON) → 500; scalars coerced to strings | ❌ | ✅ |
+| A slow lookup finishing after a newer refresh does not overwrite it | ❌ (Java has the race) | ✅ |
 | Backend unreachable → 500 | ❌² | ✅ |
 | Accepted `refresh` spellings (`TRUE`, `yes`, empty) | ❌ | ✅ |
 | Unparseable `refresh` value | ❌ (returns 500) | ✅ (400) |

@@ -26,7 +26,7 @@ The `*.log` files next to the folders are the console output of the `review` and
 
 ## Alternating A/B runs (`scripts/ab-compare.sh`)
 
-All on `/urnmapper/CT98KRYCAP?refresh=true` at 2 CPUs. Columns: `round,label,req_per_sec,p99_ms,non2xx`
+All on `/urnmapper/CT98KRYCAP?refresh=true`, at 2 CPUs unless the file name says `cpu1`. Columns: `round,label,req_per_sec,p99_ms,non2xx`
 (the files predate the header row the script now prints).
 
 | File | Variants | Note |
@@ -36,5 +36,6 @@ All on `/urnmapper/CT98KRYCAP?refresh=true` at 2 CPUs. Columns: `round,label,req
 | `20261016-ab3-refresh-cpu2.csv` | Java; TS with OpenTelemetry on, disabled, and before OpenTelemetry | `ts-otel-off` is the first disabled mode, which still cost about 16%; superseded by ab4 |
 | `20261016-ab4-refresh-cpu2.csv` | Java; TS with OpenTelemetry on, sampler off, disabled, and before OpenTelemetry | Current OpenTelemetry figures |
 | `20261019-ab5-refresh-cpu2.csv` | TS before and after the TypeScript code-review fixes; Java for reference | Has a header row |
+| `20261020-ab6-refresh-cpu1.csv` | TS before and after the second-review fixes (cache write ordering, backend reply validation) | 1 CPU, 2 rounds; has a header row |
 
 The variant images were built locally from the code at each step and are not published.

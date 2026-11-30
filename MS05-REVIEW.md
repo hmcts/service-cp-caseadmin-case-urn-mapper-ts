@@ -81,9 +81,16 @@ reviewed SHA:
 different copy of the repository (a mirror or fork without Actions history).
 
 On `ms05-review` the workflow also runs on pushes to the branch (it ran only on pull requests and
-pushes to `main`). Every push of the branch ran green, with the new audit step; the run for the last
-code commit is 46475858414
-(`8a4e821`, all 11 steps passed, including the Docker build).
+pushes to `main`). The branch's runs, all with the new audit step:
+
+| Commit | Run | Conclusion |
+|---|---|---|
+| `2a299d7` | 46474841058 | success |
+| `8a4e821` (last code commit) | 46475858414 | success, all 11 steps including the Docker build |
+| `49996a2` | 46477010440 | failure: `format:check` caught a Vitest report committed by mistake |
+| `6f3ac25` (removes it) | 46477044574 | success |
+
+The last push (this document) runs the same workflow; see the Actions tab for its result.
 
 **Not done:** making the check required before merge. That is a setting on `main`'s branch protection,
 which this work was not to change; the repository owner should enable it.
@@ -247,7 +254,7 @@ Run locally on Linux amd64 (Node 22.22.1, Docker 29.1), 30 November 2026:
   the mapping and the backend received `CJSCPPUID` and a `traceparent` carrying the caller's trace id;
   an invalid URN returned the 400 body; it ran as UID/GID 1000; `docker stop` (SIGTERM) logged the
   shutdown and exited 0, not OOM-killed; `SERVER_PORT=abc` logged FATAL `Failed to start` and exited 1.
-- GitHub Actions on the branch: green (above).
+- GitHub Actions on the branch: green at `8a4e821` and `6f3ac25`; one docs commit failed the format gate (above).
 - Parity: above.
 
 Benchmarks have not been rerun for this branch. The changes that could affect them are the cache

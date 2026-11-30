@@ -1,5 +1,7 @@
 // Stubs a range of backend replies in WireMock, sends the same lookup to the Java and TypeScript
-// services, and compares status, content type and body (ignoring timestamp and traceId). It also
+// services, and compares status, content type and body (ignoring timestamp and traceId). A reply that
+// matches except for the error message is counted separately (MESSAGE): the ms05-review branch
+// returns a status text where Java returns the exception detail. It also
 // reports, for a redirect to another host, whether each service resent the CJSCPPUID header there.
 //
 // Both services must use the same WireMock as their backend, under the same URL (error messages
@@ -222,19 +224,23 @@ await admin('/__admin/mappings/remove-by-metadata', {
   body: JSON.stringify({ matchesJsonPath: '$.parity' }),
 });
 
+const withoutMessage = (result: Result): Result =>
+  result.body && typeof result.body === 'object' ? { ...result, body: { ...result.body, message: undefined } } : result;
+
 let failures = 0;
 const differing: string[] = [];
+const messageOnly: string[] = [];
 for (const [index, { name, response }] of cases.entries()) {
   const urn = `PARITY${String(index).padStart(3, '0')}`;
   await stub(urn, response);
   const path = `/urnmapper/${urn}?refresh=true`;
   const [java, ts] = await Promise.all([call(JAVA_URL, path), call(TS_URL, path)]);
   const same = JSON.stringify(java) === JSON.stringify(ts);
-  if (!same) {
-    failures++;
-    differing.push(name);
-  }
-  console.log(`${same ? 'MATCH ' : 'DIFFER'}  ${name}`);
+  const sameButMessage = !same && JSON.stringify(withoutMessage(java)) === JSON.stringify(withoutMessage(ts));
+  if (!same) failures++;
+  if (sameButMessage) messageOnly.push(name);
+  else if (!same) differing.push(name);
+  console.log(`${same ? 'MATCH  ' : sameButMessage ? 'MESSAGE' : 'DIFFER '}  ${name}`);
   if (!same || process.env.VERBOSE) {
     console.log(`   java: ${JSON.stringify(java)}`);
     console.log(`   ts:   ${JSON.stringify(ts)}`);
@@ -266,6 +272,10 @@ for (const [label, base] of [
   );
 }
 
-console.log(`\n${cases.length - failures}/${cases.length} backend replies match`);
+console.log(
+  `\n${cases.length - failures}/${cases.length} backend replies match; ` +
+    `${messageOnly.length} differ only in the error message; ${differing.length} differ otherwise`,
+);
+if (messageOnly.length) console.log(`Message only: ${messageOnly.join('; ')}`);
 if (differing.length) console.log(`Differ: ${differing.join('; ')}`);
 process.exit(failures ? 1 : 0);

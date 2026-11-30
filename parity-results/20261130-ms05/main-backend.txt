@@ -1,0 +1,200 @@
+MATCH    valid mapping
+MATCH    sourceId missing (caseUrn null)
+MATCH    sourceId null
+MATCH    sourceId number 1.50
+MATCH    sourceId boolean
+MATCH    sourceId object
+MATCH    sourceId array
+MESSAGE  targetId missing
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Cannot invoke \"String.length()\" because \"<parameter1>\" is null"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Invalid UUID string: undefined"}}
+MESSAGE  targetId null
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Cannot invoke \"String.length()\" because \"<parameter1>\" is null"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Invalid UUID string: undefined"}}
+MATCH    targetId number
+MATCH    targetId object
+MATCH    targetId array
+MATCH    targetId upper case
+MATCH    targetId not a UUID
+MATCH    mappingId object
+MATCH    sourceType array
+MATCH    unknown field object
+MATCH    createdAt Z
+MATCH    createdAt +01:00
+DIFFER   createdAt +0100
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":200,"type":"application/json","body":{"caseId":"6c198796-08bb-4803-b456-fa0c29ca6021","caseUrn":"X"}}
+MATCH    createdAt +01
+DIFFER   createdAt no seconds
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":200,"type":"application/json","body":{"caseId":"6c198796-08bb-4803-b456-fa0c29ca6021","caseUrn":"X"}}
+MATCH    createdAt 9 fraction digits
+MATCH    createdAt 10 fraction digits
+MATCH    createdAt lower-case t and z
+MATCH    createdAt 2024-02-29 (leap year)
+DIFFER   createdAt 2025-02-29
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":200,"type":"application/json","body":{"caseId":"6c198796-08bb-4803-b456-fa0c29ca6021","caseUrn":"X"}}
+DIFFER   createdAt 2026-02-30
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":200,"type":"application/json","body":{"caseId":"6c198796-08bb-4803-b456-fa0c29ca6021","caseUrn":"X"}}
+DIFFER   createdAt 2025-04-31
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":200,"type":"application/json","body":{"caseId":"6c198796-08bb-4803-b456-fa0c29ca6021","caseUrn":"X"}}
+DIFFER   createdAt 1900-02-29
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":200,"type":"application/json","body":{"caseId":"6c198796-08bb-4803-b456-fa0c29ca6021","caseUrn":"X"}}
+MATCH    createdAt 2000-02-29
+MATCH    createdAt month 13
+MATCH    createdAt day 00
+MATCH    createdAt hour 24
+MATCH    createdAt minute 60
+DIFFER   createdAt 23:59:60 (leap second)
+   java: {"status":200,"type":"application/json","body":{"caseId":"6c198796-08bb-4803-b456-fa0c29ca6021","caseUrn":"X"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+MATCH    createdAt 00:00:60
+MATCH    createdAt offset +18:00
+DIFFER   createdAt offset +19:00
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":200,"type":"application/json","body":{"caseId":"6c198796-08bb-4803-b456-fa0c29ca6021","caseUrn":"X"}}
+MATCH    createdAt offset +01:60
+MATCH    createdAt 24:00:00
+MATCH    createdAt 24:00:01
+DIFFER   createdAt 2025-01-01T23:59:60 (not a leap second day)
+   java: {"status":200,"type":"application/json","body":{"caseId":"6c198796-08bb-4803-b456-fa0c29ca6021","caseUrn":"X"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+MATCH    createdAt 23:58:60
+DIFFER   createdAt offset +18:01
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":200,"type":"application/json","body":{"caseId":"6c198796-08bb-4803-b456-fa0c29ca6021","caseUrn":"X"}}
+MATCH    createdAt offset -18:00
+DIFFER   createdAt offset +01:00:30
+   java: {"status":200,"type":"application/json","body":{"caseId":"6c198796-08bb-4803-b456-fa0c29ca6021","caseUrn":"X"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+MATCH    createdAt offset +010030
+MATCH    createdAt offset -00:00
+MATCH    createdAt offset +1:00
+MATCH    createdAt lower-case offset z with +
+DIFFER   createdAt fraction dot only
+   java: {"status":200,"type":"application/json","body":{"caseId":"6c198796-08bb-4803-b456-fa0c29ca6021","caseUrn":"X"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+MATCH    createdAt comma fraction
+MATCH    createdAt year 0000
+DIFFER   createdAt year -0001
+   java: {"status":200,"type":"application/json","body":{"caseId":"6c198796-08bb-4803-b456-fa0c29ca6021","caseUrn":"X"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+DIFFER   createdAt year +10000
+   java: {"status":200,"type":"application/json","body":{"caseId":"6c198796-08bb-4803-b456-fa0c29ca6021","caseUrn":"X"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+MATCH    createdAt year 10000 no sign
+MATCH    createdAt year +2025
+DIFFER   createdAt surrounding spaces
+   java: {"status":200,"type":"application/json","body":{"caseId":"6c198796-08bb-4803-b456-fa0c29ca6021","caseUrn":"X"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+DIFFER   createdAt whitespace only
+   java: {"status":200,"type":"application/json","body":{"caseId":"6c198796-08bb-4803-b456-fa0c29ca6021","caseUrn":"X"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+DIFFER   createdAt negative numeric string
+   java: {"status":200,"type":"application/json","body":{"caseId":"6c198796-08bb-4803-b456-fa0c29ca6021","caseUrn":"X"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+DIFFER   createdAt decimal numeric string
+   java: {"status":200,"type":"application/json","body":{"caseId":"6c198796-08bb-4803-b456-fa0c29ca6021","caseUrn":"X"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+MATCH    createdAt huge numeric string
+MATCH    createdAt 1-digit month
+MATCH    createdAt space separator
+MATCH    createdAt with zone id
+MATCH    createdAt date only
+MATCH    createdAt no zone
+DIFFER   createdAt empty string
+   java: {"status":200,"type":"application/json","body":{"caseId":"6c198796-08bb-4803-b456-fa0c29ca6021","caseUrn":"X"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+DIFFER   createdAt numeric string
+   java: {"status":200,"type":"application/json","body":{"caseId":"6c198796-08bb-4803-b456-fa0c29ca6021","caseUrn":"X"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+MATCH    createdAt epoch number
+MATCH    createdAt epoch decimal
+MATCH    createdAt max instant number
+DIFFER   createdAt past max instant number
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":200,"type":"application/json","body":{"caseId":"6c198796-08bb-4803-b456-fa0c29ca6021","caseUrn":"X"}}
+MATCH    createdAt min instant number
+DIFFER   createdAt past min instant number
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":200,"type":"application/json","body":{"caseId":"6c198796-08bb-4803-b456-fa0c29ca6021","caseUrn":"X"}}
+DIFFER   createdAt number beyond long
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":200,"type":"application/json","body":{"caseId":"6c198796-08bb-4803-b456-fa0c29ca6021","caseUrn":"X"}}
+MATCH    createdAt exponent number
+DIFFER   createdAt huge exponent number
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":200,"type":"application/json","body":{"caseId":"6c198796-08bb-4803-b456-fa0c29ca6021","caseUrn":"X"}}
+MATCH    createdAt negative decimal number
+DIFFER   createdAt max instant string
+   java: {"status":200,"type":"application/json","body":{"caseId":"6c198796-08bb-4803-b456-fa0c29ca6021","caseUrn":"X"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+MATCH    createdAt past max instant string
+DIFFER   createdAt +1000000000 year
+   java: {"status":200,"type":"application/json","body":{"caseId":"6c198796-08bb-4803-b456-fa0c29ca6021","caseUrn":"X"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+MATCH    createdAt +1000000001 year
+MATCH    createdAt 24:00:00.000
+MATCH    createdAt 24:00:00 on 31 Dec
+DIFFER   createdAt numeric string with plus
+   java: {"status":200,"type":"application/json","body":{"caseId":"6c198796-08bb-4803-b456-fa0c29ca6021","caseUrn":"X"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+DIFFER   createdAt numeric string dot only
+   java: {"status":200,"type":"application/json","body":{"caseId":"6c198796-08bb-4803-b456-fa0c29ca6021","caseUrn":"X"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+DIFFER   createdAt numeric string leading dot
+   java: {"status":200,"type":"application/json","body":{"caseId":"6c198796-08bb-4803-b456-fa0c29ca6021","caseUrn":"X"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+MATCH    createdAt exponent string
+MATCH    createdAt sign only
+MATCH    createdAt dot only string
+MATCH    createdAt two dots
+MATCH    createdAt two signs
+MATCH    createdAt inner sign
+MATCH    createdAt offset +0000
+DIFFER   createdAt offset -0000
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":200,"type":"application/json","body":{"caseId":"6c198796-08bb-4803-b456-fa0c29ca6021","caseUrn":"X"}}
+DIFFER   createdAt offset +00
+   java: {"status":200,"type":"application/json","body":{"caseId":"6c198796-08bb-4803-b456-fa0c29ca6021","caseUrn":"X"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+MATCH    createdAt offset +00:00
+DIFFER   createdAt offset +00:00:00
+   java: {"status":200,"type":"application/json","body":{"caseId":"6c198796-08bb-4803-b456-fa0c29ca6021","caseUrn":"X"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+MATCH    createdAt fraction and +0000
+MATCH    createdAt not a date
+MATCH    createdAt boolean
+MATCH    createdAt object
+MATCH    body array
+MESSAGE  body null
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Cannot invoke \"uk.gov.hmcts.cp.client.UrnMapperResponse.getSourceId()\" because the return value of \"org.springframework.http.ResponseEntity.getBody()\" is null"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Invalid UUID string: undefined"}}
+MATCH    body number
+MATCH    body string
+MATCH    body not JSON
+MESSAGE  body empty
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Cannot invoke \"uk.gov.hmcts.cp.client.UrnMapperResponse.getSourceId()\" because the return value of \"org.springframework.http.ResponseEntity.getBody()\" is null"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+MESSAGE  HTML page
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Could not extract response: no suitable HttpMessageConverter found for response type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [text/html]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [text/html]"}}
+MATCH    backend 404
+MATCH    backend 500
+MATCH    backend 503 no body
+MESSAGE  backend connection reset
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"I/O error on GET request for \"http://urn-wiremock:8080/system-id-mapper-api/rest/systemid/mappings\": HTTP/1.1 header parser received no bytes"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"I/O error on GET request for \"http://urn-wiremock:8080/system-id-mapper-api/rest/systemid/mappings?sourceId=PARITY114&targetType=CASE_FILE_ID\": read ECONNRESET"}}
+MESSAGE  backend garbage
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"I/O error on GET request for \"http://urn-wiremock:8080/system-id-mapper-api/rest/systemid/mappings\": parsing HTTP/1.1 status line, receiving [lskdu018973t09sylgasjkfg1][]'./.sdlv], parser state [STATUS_LINE]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"I/O error on GET request for \"http://urn-wiremock:8080/system-id-mapper-api/rest/systemid/mappings?sourceId=PARITY115&targetType=CASE_FILE_ID\": Response does not match the HTTP/1.1 protocol (Expected HTTP/, RTSP/ or ICE/)"}}
+REDIRECT java: status 200, other host called, CJSCPPUID resent
+REDIRECT ts: status 200, other host called, CJSCPPUID resent
+
+77/116 backend replies match; 7 differ only in the error message; 32 differ otherwise
+Message only: targetId missing; targetId null; body null; body empty; HTML page; backend connection reset; backend garbage
+Differ: createdAt +0100; createdAt no seconds; createdAt 2025-02-29; createdAt 2026-02-30; createdAt 2025-04-31; createdAt 1900-02-29; createdAt 23:59:60 (leap second); createdAt offset +19:00; createdAt 2025-01-01T23:59:60 (not a leap second day); createdAt offset +18:01; createdAt offset +01:00:30; createdAt fraction dot only; createdAt year -0001; createdAt year +10000; createdAt surrounding spaces; createdAt whitespace only; createdAt negative numeric string; createdAt decimal numeric string; createdAt empty string; createdAt numeric string; createdAt past max instant number; createdAt past min instant number; createdAt number beyond long; createdAt huge exponent number; createdAt max instant string; createdAt +1000000000 year; createdAt numeric string with plus; createdAt numeric string dot only; createdAt numeric string leading dot; createdAt offset -0000; createdAt offset +00; createdAt offset +00:00:00

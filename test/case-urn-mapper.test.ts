@@ -12,11 +12,15 @@ const INVALID_URN_MESSAGE = 'Case urn must be between 1 and 30 alphanumerics';
 const backend = new StubBackend();
 let backendUrl: string;
 let app: FastifyInstance;
+let logs: Record<string, unknown>[];
 
 const backendQuery = (urn: string) => `${BACKEND_PATH}?sourceId=${urn}&targetType=CASE_FILE_ID`;
 const stubMapping = (sourceId: string, targetId: string) =>
   backend.stub(backendQuery(sourceId), { status: 200, body: { sourceId, targetId } });
 const get = (url: string, headers: Record<string, string> = {}) => app.inject({ method: 'GET', url, headers });
+// The detail of an error the caller only sees as a status text, as logged by the error handler.
+const loggedError = (from = logs) =>
+  (from.find((l) => l.logger_name === 'GlobalExceptionHandler')?.err as { message: string } | undefined)?.message;
 
 beforeAll(async () => {
   backendUrl = await backend.start();
@@ -24,7 +28,7 @@ beforeAll(async () => {
 afterAll(() => backend.stop());
 beforeEach(() => {
   // Fresh app per test so the in-memory cache starts empty.
-  app = createTestApp(backendUrl).app;
+  ({ app, logs } = createTestApp(backendUrl));
 });
 afterEach(async () => {
   backend.reset();
@@ -102,16 +106,16 @@ describe('GET /urnmapper/:case_urn', () => {
     backend.stub(backendQuery(CASE_URN), { status: 404 });
     const res = await get(`/urnmapper/${CASE_URN}?refresh=true`);
     expect(res.statusCode).toBe(404);
-    expect(res.json<ErrorBody>().message).toBe(
-      `404 Not Found on GET request for "${backendUrl}${BACKEND_PATH}": [no body]`,
-    );
+    expect(res.json<ErrorBody>().message).toBe('Not Found');
+    expect(loggedError()).toBe(`404 Not Found on GET request for "${backendUrl}${BACKEND_PATH}": [no body]`);
   });
 
   it('passes a backend 500 through as 500', async () => {
     backend.stub(backendQuery(CASE_URN), { status: 500, body: { error: 'SSL certificate error' } });
     const res = await get(`/urnmapper/${CASE_URN}?refresh=true`);
     expect(res.statusCode).toBe(500);
-    expect(res.json<ErrorBody>().message).toBe(
+    expect(res.json<ErrorBody>().message).toBe('Internal Server Error');
+    expect(loggedError()).toBe(
       `500 Internal Server Error on GET request for "${backendUrl}${BACKEND_PATH}": "{"error":"SSL certificate error"}"`,
     );
   });
@@ -176,7 +180,8 @@ describe('GET /urnmapper/:case_urn', () => {
     backend.stub(backendQuery(CASE_URN), { status: 200, body });
     const res = await get(`/urnmapper/${CASE_URN}`);
     expect(res.statusCode).toBe(500);
-    expect(res.json<ErrorBody>().message).toBe(
+    expect(res.json<ErrorBody>().message).toBe('Internal Server Error');
+    expect(loggedError()).toBe(
       'Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]',
     );
   });
@@ -199,15 +204,19 @@ describe('GET /urnmapper/:case_urn', () => {
     stubMapping(CASE_URN, 'not-a-uuid');
     const res = await get(`/urnmapper/${CASE_URN}`);
     expect(res.statusCode).toBe(500);
-    expect(res.json<ErrorBody>().message).toBe('Invalid UUID string: not-a-uuid');
+    expect(res.json<ErrorBody>().message).toBe('Internal Server Error');
+    expect(loggedError()).toBe('Invalid UUID string: not-a-uuid');
   });
 
   it('returns 500 when the backend is unreachable', async () => {
-    const unreachable = createTestApp('http://127.0.0.1:1').app;
-    const res = await unreachable.inject({ method: 'GET', url: `/urnmapper/${CASE_URN}` });
+    const unreachable = createTestApp('http://127.0.0.1:1');
+    const res = await unreachable.app.inject({ method: 'GET', url: `/urnmapper/${CASE_URN}` });
     expect(res.statusCode).toBe(500);
-    expect(res.json<ErrorBody>().message).toContain('I/O error on GET request for "http://127.0.0.1:1');
-    await unreachable.close();
+    // The caller no longer sees the backend URL, the case URN in its query or the network error.
+    expect(res.json<ErrorBody>().message).toBe('Internal Server Error');
+    expect(res.body).not.toContain('127.0.0.1');
+    expect(loggedError(unreachable.logs)).toContain('I/O error on GET request for "http://127.0.0.1:1');
+    await unreachable.app.close();
   });
 
   it('bounds the whole backend call, including redirects, by CP_BACKEND_TIMEOUT_MS', async () => {
@@ -215,11 +224,11 @@ describe('GET /urnmapper/:case_urn', () => {
     backend.stub(backendQuery(CASE_URN), { status: 302, headers: { Location: '/hop2' }, delayMs: 150 });
     backend.stub('/hop2', { status: 302, headers: { Location: '/hop3' }, delayMs: 150 });
     backend.stub('/hop3', { status: 200, body: { sourceId: CASE_URN, targetId: CASE_ID }, delayMs: 150 });
-    const slow = createTestApp(backendUrl, { CP_BACKEND_TIMEOUT_MS: '300' }).app;
-    const res = await slow.inject({ method: 'GET', url: `/urnmapper/${CASE_URN}` });
+    const slow = createTestApp(backendUrl, { CP_BACKEND_TIMEOUT_MS: '300' });
+    const res = await slow.app.inject({ method: 'GET', url: `/urnmapper/${CASE_URN}` });
     expect(res.statusCode).toBe(500);
-    expect(res.json<ErrorBody>().message).toMatch(/timeout/i);
-    await slow.close();
+    expect(loggedError(slow.logs)).toMatch(/timeout/i);
+    await slow.app.close();
   });
 
   it('returns 500 when the backend does not answer within CP_BACKEND_TIMEOUT_MS', async () => {
@@ -228,12 +237,13 @@ describe('GET /urnmapper/:case_urn', () => {
       body: { sourceId: CASE_URN, targetId: CASE_ID },
       delayMs: 5000,
     });
-    const slow = createTestApp(backendUrl, { CP_BACKEND_TIMEOUT_MS: '100' }).app;
-    const res = await slow.inject({ method: 'GET', url: `/urnmapper/${CASE_URN}` });
+    const slow = createTestApp(backendUrl, { CP_BACKEND_TIMEOUT_MS: '100' });
+    const res = await slow.app.inject({ method: 'GET', url: `/urnmapper/${CASE_URN}` });
     expect(res.statusCode).toBe(500);
-    expect(res.json<ErrorBody>().message).toContain('I/O error on GET request for');
-    expect(res.json<ErrorBody>().message).toMatch(/timeout/i);
-    await slow.close();
+    expect(res.json<ErrorBody>().message).toBe('Internal Server Error');
+    expect(loggedError(slow.logs)).toContain('I/O error on GET request for');
+    expect(loggedError(slow.logs)).toMatch(/timeout/i);
+    await slow.app.close();
   });
 
   it('follows backend redirects, as the Java client does', async () => {
@@ -254,6 +264,7 @@ describe('GET /urnmapper/:case_urn', () => {
     expect(res.statusCode).toBe(500);
     expect(backend.requests).toHaveLength(1);
     expect(other.requests).toHaveLength(0);
+    expect(loggedError()).toContain(`Redirect to another origin not followed: ${otherUrl}`);
   });
 
   it('gives up after 5 redirects', async () => {
@@ -264,6 +275,7 @@ describe('GET /urnmapper/:case_urn', () => {
     const res = await get(`/urnmapper/${CASE_URN}?refresh=true`);
     expect(res.statusCode).toBe(500);
     expect(backend.requests).toHaveLength(6);
+    expect(loggedError()).toContain('More than 5 redirects');
   });
 
   it('accepts a hyphenated numeric suffix', async () => {
@@ -322,6 +334,18 @@ describe('unknown routes', () => {
 });
 
 describe('error response body', () => {
+  it('keeps the detail of a server error in the log, under the traceId the caller gets', async () => {
+    backend.stub(backendQuery(CASE_URN), { status: 503, body: 'internal detail' });
+    const res = await get(`/urnmapper/${CASE_URN}`);
+    expect(res.statusCode).toBe(503);
+    const body = res.json<ErrorBody>();
+    expect(body.message).toBe('Service Unavailable');
+    expect(res.body).not.toContain('internal detail');
+    const line = logs.find((l) => l.logger_name === 'GlobalExceptionHandler')!;
+    expect(line.traceId).toBe(body.traceId);
+    expect((line.err as { message: string }).message).toContain('internal detail');
+  });
+
   it('has the same keys, in the same order, as the Java service', async () => {
     const body = (await get('/urnmapper/bad-urn')).json<ErrorBody>();
     expect(Object.keys(body)).toEqual(['details', 'error', 'message', 'timestamp', 'traceId']);

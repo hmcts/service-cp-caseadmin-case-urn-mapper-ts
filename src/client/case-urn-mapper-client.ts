@@ -64,6 +64,7 @@ export class CaseUrnMapperClient {
       const cause = err instanceof Error ? (err.cause instanceof Error ? err.cause : err) : undefined;
       throw new HttpError(500, `I/O error on GET request for "${url}": ${cause?.message ?? String(err)}`, {
         cause: err,
+        expose: false,
       });
     }
 
@@ -79,6 +80,7 @@ export class CaseUrnMapperClient {
       throw new HttpError(
         response.statusCode,
         `${response.statusCode} ${statusText} on GET request for "${target}": ${body ? `"${preview}"` : '[no body]'}`,
+        { expose: false },
       );
     }
 

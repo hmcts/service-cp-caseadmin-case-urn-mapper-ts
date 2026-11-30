@@ -1,3 +1,4 @@
+import { STATUS_CODES } from 'node:http';
 import { trace } from '@opentelemetry/api';
 import Fastify, { LogController, type FastifyBaseLogger, type FastifyError, type FastifyInstance } from 'fastify';
 import { CaseUrnMapperClient } from './client/case-urn-mapper-client.js';
@@ -80,17 +81,23 @@ export function buildApp({ config, logger }: AppDependencies): FastifyInstance {
     traceId,
   });
 
-  // Replaces GlobalExceptionHandler.
+  // Replaces GlobalExceptionHandler. Unlike Java's, it returns the exception message only when it is
+  // written for the caller (a 4xx about the request); otherwise the caller gets the status text, and
+  // the detail (backend URL, network error, reply body) is only logged, against the same traceId.
   app.setErrorHandler<FastifyError | HttpError | Error>((error, request, reply) => {
     let status = 500;
+    let expose = false;
     if (error instanceof HttpError) {
       status = error.statusCode;
+      expose = error.expose;
     } else if ('statusCode' in error && typeof error.statusCode === 'number' && error.statusCode >= 400) {
       // Errors raised by Fastify itself, e.g. a malformed URL.
       status = error.statusCode;
+      expose = status < 500;
     }
     errorLog.error({ err: error }, 'GlobalExceptionHandler handleException');
-    return reply.status(status).send(errorBody(request.spanTraceId, error.message));
+    const message = expose ? error.message : (STATUS_CODES[status] ?? 'Error');
+    return reply.status(status).send(errorBody(request.spanTraceId, message));
   });
 
   app.setNotFoundHandler((request, reply) => {

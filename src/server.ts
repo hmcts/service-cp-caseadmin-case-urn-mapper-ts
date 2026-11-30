@@ -1,16 +1,12 @@
-// Must be first: starts OpenTelemetry before Fastify loads node:http.
-import { shutdownTelemetry } from './telemetry.js';
 import { pino } from 'pino';
-import { buildApp } from './app.js';
 import { loadConfig } from './config.js';
 import { createLogger, namedLogger } from './logger.js';
 
-const config = loadConfig();
 // Asynchronous stdout writes, like logback's AsyncAppender in the Java service. Flushed on exit.
 const destination = pino.destination({ sync: false });
-const logger = createLogger(config.logLevel, destination);
-const log = namedLogger(logger, 'Application');
-const app = buildApp({ config, logger });
+// Logs at info until the config (and LOG_LEVEL) has loaded.
+let log = namedLogger(createLogger('info', destination), 'Application');
+let shutdownTelemetry = (): Promise<void> => Promise.resolve();
 
 let exiting = false;
 const exit = async (code: number) => {
@@ -26,22 +22,8 @@ const exit = async (code: number) => {
   process.exit(code);
 };
 
-// Graceful shutdown (server.shutdown: graceful in the Java service): stop accepting new
-// connections and let in-flight requests finish.
-for (const signal of ['SIGTERM', 'SIGINT'] as const) {
-  process.once(signal, () => {
-    log.info(`Received ${signal}, shutting down`);
-    app.close().then(
-      () => void exit(0),
-      (err: unknown) => {
-        log.error({ err }, 'Error during shutdown');
-        void exit(1);
-      },
-    );
-  });
-}
-
-// Logs are buffered, so record the error and flush before the process dies.
+// Installed before anything else is loaded, so a failure at any point, startup included, is logged
+// as FATAL and the buffered logs are flushed before the process dies.
 for (const event of ['uncaughtException', 'unhandledRejection'] as const) {
   process.on(event, (err: unknown) => {
     log.fatal({ err }, event);
@@ -50,6 +32,29 @@ for (const event of ['uncaughtException', 'unhandledRejection'] as const) {
 }
 
 try {
+  // Telemetry must start before Fastify loads node:http, so both are imported here, in order.
+  ({ shutdownTelemetry } = await import('./telemetry.js'));
+  const config = loadConfig();
+  const logger = createLogger(config.logLevel, destination);
+  log = namedLogger(logger, 'Application');
+  const { buildApp } = await import('./app.js');
+  const app = buildApp({ config, logger });
+
+  // Graceful shutdown (server.shutdown: graceful in the Java service): stop accepting new
+  // connections and let in-flight requests finish.
+  for (const signal of ['SIGTERM', 'SIGINT'] as const) {
+    process.once(signal, () => {
+      log.info(`Received ${signal}, shutting down`);
+      app.close().then(
+        () => void exit(0),
+        (err: unknown) => {
+          log.error({ err }, 'Error during shutdown');
+          void exit(1);
+        },
+      );
+    });
+  }
+
   await app.listen({ port: config.port, host: config.host });
   log.info(`${config.applicationName} listening on ${config.host}:${config.port}`);
 } catch (err) {

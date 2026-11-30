@@ -1,5 +1,5 @@
 import { STATUS_CODES } from 'node:http';
-import { Agent, interceptors, request, type Dispatcher } from 'undici';
+import { Agent, request, type Dispatcher } from 'undici';
 import type { BackendConfig } from '../config.js';
 import { HttpError } from '../errors.js';
 import type { Logger } from '../logger.js';
@@ -8,8 +8,10 @@ import { isInstantNumber, isInstantString } from './jackson-instant.js';
 export const CJSCPPUID_HEADER = 'CJSCPPUID';
 const ACCEPT = 'application/vnd.systemid.mapping+json';
 const BODY_PREVIEW_LENGTH = 200;
-// Unlike fetch(), request() does not follow redirects by itself. The Java client follows them (5 hops).
+// The Java client follows up to 5 redirects to any host, resending CJSCPPUID. This one follows them
+// only within the backend's origin (scheme, host and port), so the header never leaves it.
 const MAX_REDIRECTIONS = 5;
+const REDIRECT_STATUSES = new Set([301, 302, 303, 307, 308]);
 
 // Response from the CP system-id-mapper.
 export interface UrnMapperResponse {
@@ -34,7 +36,7 @@ export class CaseUrnMapperClient {
     private readonly dispatcher: Dispatcher = new Agent({
       headersTimeout: config.timeoutMs,
       bodyTimeout: config.timeoutMs,
-    }).compose(interceptors.redirect({ maxRedirections: MAX_REDIRECTIONS })),
+    }),
   ) {
     const url = new URL(config.url);
     url.pathname = joinPaths(url.pathname, config.path);
@@ -57,13 +59,7 @@ export class CaseUrnMapperClient {
 
     let response: Dispatcher.ResponseData;
     try {
-      response = await request(url, {
-        method: 'GET',
-        headers: { accept: ACCEPT, [CJSCPPUID_HEADER]: this.config.cjscppuid },
-        dispatcher: this.dispatcher,
-        // headersTimeout and bodyTimeout each restart on every phase and redirect; this bounds the whole call.
-        signal: AbortSignal.timeout(this.config.timeoutMs),
-      });
+      response = await this.send(url);
     } catch (err) {
       const cause = err instanceof Error ? (err.cause instanceof Error ? err.cause : err) : undefined;
       throw new HttpError(500, `I/O error on GET request for "${url}": ${cause?.message ?? String(err)}`, {
@@ -88,6 +84,29 @@ export class CaseUrnMapperClient {
 
     const contentType = response.headers['content-type'];
     return readMapping(await response.body.text(), typeof contentType === 'string' ? contentType : undefined);
+  }
+
+  // GET, following same-origin redirects. A redirect to another origin, or too many, is an error.
+  private async send(url: string): Promise<Dispatcher.ResponseData> {
+    // headersTimeout and bodyTimeout each restart on every phase and redirect; this bounds the whole call.
+    const signal = AbortSignal.timeout(this.config.timeoutMs);
+    const { origin } = new URL(url);
+    let current = url;
+    for (let redirects = 0; ; redirects++) {
+      const response = await request(current, {
+        method: 'GET',
+        headers: { accept: ACCEPT, [CJSCPPUID_HEADER]: this.config.cjscppuid },
+        dispatcher: this.dispatcher,
+        signal,
+      });
+      const { location } = response.headers;
+      if (!REDIRECT_STATUSES.has(response.statusCode) || typeof location !== 'string') return response;
+      await response.body.dump();
+      if (redirects === MAX_REDIRECTIONS) throw new Error(`More than ${MAX_REDIRECTIONS} redirects`);
+      const next = new URL(location, current);
+      if (next.origin !== origin) throw new Error(`Redirect to another origin not followed: ${next.origin}`);
+      current = next.toString();
+    }
   }
 }
 

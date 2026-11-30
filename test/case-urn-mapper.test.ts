@@ -244,6 +244,28 @@ describe('GET /urnmapper/:case_urn', () => {
     expect(res.json()).toEqual({ caseUrn: CASE_URN, caseId: CASE_ID });
   });
 
+  it('does not follow a redirect to another origin, so CJSCPPUID stays with the backend', async () => {
+    const other = new StubBackend();
+    const otherUrl = await other.start();
+    other.stub('/elsewhere', { status: 200, body: { sourceId: CASE_URN, targetId: CASE_ID } });
+    backend.stub(backendQuery(CASE_URN), { status: 302, headers: { location: `${otherUrl}/elsewhere` } });
+    const res = await get(`/urnmapper/${CASE_URN}?refresh=true`);
+    await other.stop();
+    expect(res.statusCode).toBe(500);
+    expect(backend.requests).toHaveLength(1);
+    expect(other.requests).toHaveLength(0);
+  });
+
+  it('gives up after 5 redirects', async () => {
+    backend.stub(backendQuery(CASE_URN), { status: 307, headers: { location: '/r1' } });
+    for (let hop = 1; hop <= 5; hop++) {
+      backend.stub(`/r${hop}`, { status: 301, headers: { location: `/r${hop + 1}` } });
+    }
+    const res = await get(`/urnmapper/${CASE_URN}?refresh=true`);
+    expect(res.statusCode).toBe(500);
+    expect(backend.requests).toHaveLength(6);
+  });
+
   it('accepts a hyphenated numeric suffix', async () => {
     stubMapping('32D90374026-1', CASE_ID);
     expect((await get('/urnmapper/32D90374026-1')).statusCode).toBe(200);

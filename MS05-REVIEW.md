@@ -235,7 +235,7 @@ follow.
 
 ## Verification on ms05-review
 
-Run locally on Linux amd64 (Node 22.22.1, Docker 28), 30 November 2026:
+Run locally on Linux amd64 (Node 22.22.1, Docker 29.1), 30 November 2026:
 
 - `npm ci`; generated API drift check: clean.
 - `npm run typecheck`, `npm run lint`, `npm run format:check`: pass.

@@ -1,7 +1,7 @@
 # Parity runs, 30 November 2026
 
 Both TypeScript images ran against the same Java service and the same WireMock, on one Docker network
-(Linux amd64, Docker 28, no CPU limits; telemetry off on both TS images).
+(Linux amd64, Docker 29.1, no CPU limits; telemetry off on both TS images).
 
 | Service | Built from |
 |---|---|

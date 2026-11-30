@@ -3,6 +3,7 @@ import { Agent, interceptors, request, type Dispatcher } from 'undici';
 import type { BackendConfig } from '../config.js';
 import { HttpError } from '../errors.js';
 import type { Logger } from '../logger.js';
+import { isInstantNumber, isInstantString } from './jackson-instant.js';
 
 export const CJSCPPUID_HEADER = 'CJSCPPUID';
 const ACCEPT = 'application/vnd.systemid.mapping+json';
@@ -96,12 +97,11 @@ class JsonNumber {
 }
 
 const STRING_FIELDS = ['mappingId', 'sourceId', 'sourceType', 'targetId', 'targetType'] as const;
-// What Jackson's InstantDeserializer accepts as text: an ISO date-time with a zone or offset.
-const INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,9})?)?(Z|[+-]\d{2}(:?\d{2})?)$/i;
 
 // Reads the body as Jackson reads it into the Java UrnMapperResponse: strings are kept, numbers and
 // booleans become strings, null stays absent, unknown fields are ignored, and anything else
-// (an object, an array, malformed JSON, a createdAt that is not an instant) fails the request.
+// (an object, an array, malformed JSON, a createdAt that Jackson would not read as an Instant,
+// such as 2025-02-29T00:00:00Z) fails the request.
 export function readMapping(text: string, contentType = 'application/octet-stream'): UrnMapperResponse {
   const fail = (): never => {
     throw new Error(
@@ -130,9 +130,11 @@ export function readMapping(text: string, contentType = 'application/octet-strea
     else return fail();
   }
   const createdAt = fields.createdAt;
-  if (createdAt instanceof JsonNumber) mapping.createdAt = createdAt.source;
-  else if (typeof createdAt === 'string') {
-    if (!INSTANT.test(createdAt) || Number.isNaN(Date.parse(createdAt))) return fail();
+  if (createdAt instanceof JsonNumber) {
+    if (!isInstantNumber(createdAt.source)) return fail();
+    mapping.createdAt = createdAt.source;
+  } else if (typeof createdAt === 'string') {
+    if (!isInstantString(createdAt)) return fail();
     mapping.createdAt = createdAt;
   } else if (createdAt !== undefined && createdAt !== null) return fail();
   return mapping;

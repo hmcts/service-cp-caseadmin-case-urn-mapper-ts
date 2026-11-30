@@ -157,6 +157,19 @@ describe('GET /urnmapper/:case_urn', () => {
     ['targetId is an object', { sourceId: CASE_URN, targetId: { a: 1 } }],
     ['another mapped field is an object', { sourceId: CASE_URN, targetId: CASE_ID, mappingId: {} }],
     ['createdAt is not an instant', { sourceId: CASE_URN, targetId: CASE_ID, createdAt: '2024-01-01' }],
+    [
+      'createdAt is 29 February in a common year',
+      { sourceId: CASE_URN, targetId: CASE_ID, createdAt: '2025-02-29T00:00:00Z' },
+    ],
+    ['createdAt is 30 February', { sourceId: CASE_URN, targetId: CASE_ID, createdAt: '2026-02-30T00:00:00Z' }],
+    [
+      'createdAt has an offset beyond 18 hours',
+      { sourceId: CASE_URN, targetId: CASE_ID, createdAt: '2025-01-01T00:00:00+19:00' },
+    ],
+    [
+      'createdAt is an epoch number beyond Instant.MAX',
+      `{"sourceId":"${CASE_URN}","targetId":"${CASE_ID}","createdAt":1e30}`,
+    ],
     ['the body is an array', [1]],
     ['the body is not JSON', '{"sourceId":'],
   ])('returns 500 when %s, as the Java client does', async (_name, body) => {
@@ -166,6 +179,20 @@ describe('GET /urnmapper/:case_urn', () => {
     expect(res.json<ErrorBody>().message).toBe(
       'Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]',
     );
+  });
+
+  it.each([
+    ['a leap day', '"2024-02-29T00:00:00Z"'],
+    ['a leap second', '"2025-06-30T23:59:60Z"'],
+    ['an empty string, read as null', '""'],
+    ['epoch seconds in a string', '"1700000000"'],
+    ['epoch seconds', '1700000000.5'],
+  ])('accepts a createdAt that is %s, as Jackson does', async (_name, createdAt) => {
+    backend.stub(backendQuery(CASE_URN), {
+      status: 200,
+      body: `{"sourceId":"${CASE_URN}","targetId":"${CASE_ID}","createdAt":${createdAt}}`,
+    });
+    expect((await get(`/urnmapper/${CASE_URN}`)).statusCode).toBe(200);
   });
 
   it('returns 500 when the backend returns an invalid UUID', async () => {

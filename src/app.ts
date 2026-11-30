@@ -43,7 +43,7 @@ export function buildApp({ config, logger }: AppDependencies): FastifyInstance {
   });
 
   const client = new CaseUrnMapperClient(config.backend, namedLogger(logger, 'CaseUrnMapperClient'));
-  const service = new CaseUrnMapperService(client, namedLogger(logger, 'CaseUrnMapperService'));
+  const service = new CaseUrnMapperService(client, namedLogger(logger, 'CaseUrnMapperService'), config.cache);
   const errorLog = namedLogger(logger, 'GlobalExceptionHandler');
 
   app.addHook('onClose', () => client.close());

@@ -7,6 +7,9 @@ figures include the undici client, async logging, redirect handling, OpenTelemet
 test added after the first benchmarks, and the fixes from the second review (cache write ordering and
 a Jackson-equivalent reader for the backend reply). Performance figures are in [BENCHMARKS.md](BENCHMARKS.md).
 
+These figures are for `main` (`a5b0a62`). The `ms05-review` branch, which applies the MS05 code review,
+has 600 lines of production code and 184 tests; see [MS05-REVIEW.md](MS05-REVIEW.md#code-size-and-tests).
+
 ## Lines of code
 
 "Code" excludes blank lines and comments. Generated OpenAPI code is excluded on both sides (Java

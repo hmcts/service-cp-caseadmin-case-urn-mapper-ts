@@ -6,11 +6,17 @@ it maps a case URN to a case ID by calling the CP system-id-mapper, and caches r
 
 Stack: Node 22, TypeScript, Fastify 5, pino, OpenTelemetry. Tests use Vitest.
 
+> **Branches.** `main` (`a5b0a62`) is the port as reviewed in MS05. `ms05-review` applies that review:
+> patched dependencies with a CI audit, a nullable-aware OpenAPI spec with test-time contract checks,
+> Jackson-exact `createdAt` parsing, FATAL logging for startup failures, and fixes for the three
+> production issues below, which deliberately break parity with Java on error messages, cross-origin
+> redirects and cache lifetime. See [MS05-REVIEW.md](MS05-REVIEW.md). This README describes `ms05-review`.
+
 ## Running
 
 ```sh
 npm install
-npm test                 # unit + integration + OpenAPI contract tests
+npm test                 # unit, integration, process and OpenAPI contract tests
 npm run dev              # watch mode on :4550 (expects a backend on CP_BACKEND_URL)
 docker compose up        # app + WireMock with the same stub as the Java repo
 curl localhost:4550/urnmapper/CT98KRYCAP
@@ -25,6 +31,8 @@ curl localhost:4550/urnmapper/CT98KRYCAP
 | `SERVER_PORT` / `PORT` | `4550` | |
 | `APPLICATION_NAME` | `service-cp-caseadmin-case-urn-mapper` | `applicationName` on log lines; Java logged the template leftover `Spring Boot Template` |
 | `LOG_LEVEL` | `info` | |
+| `CACHE_TTL_SECONDS` | `3600` | New; Java's cache never expires |
+| `CACHE_MAX_ENTRIES` | `10000` | New; Java's cache is unbounded. Least recently used entries are evicted; 10,000 entries use about 2.4 MiB |
 
 ## API types
 
@@ -44,8 +52,9 @@ break the schema. Nothing validates responses at runtime.
 | Java | TypeScript |
 |---|---|
 | `CaseUrnMapperController`, generated `CaseIdByCaseUrnApi` | `src/routes/case-urn-mapper.ts` |
-| `CaseUrnMapperService`, `InMemoryCaseUrnMapperRepositoryImpl`, `CaseUrnCacheService`, `CachingConfig` | `src/services/case-urn-mapper-service.ts` (one class with a `Map` cache) |
-| `CaseUrnMapperClient`, `UrnMapperResponse`, `AppConfig` (RestTemplate) | `src/client/case-urn-mapper-client.ts` (undici `request` with a keep-alive `Agent`; follows up to 5 redirects, like the Java client) |
+| `CaseUrnMapperService`, `InMemoryCaseUrnMapperRepositoryImpl`, `CaseUrnCacheService`, `CachingConfig` | `src/services/case-urn-mapper-service.ts` (one class with a `Map` cache, with expiry and LRU eviction) |
+| `CaseUrnMapperClient`, `UrnMapperResponse`, `AppConfig` (RestTemplate) | `src/client/case-urn-mapper-client.ts` (undici `request` with a keep-alive `Agent`; follows up to 5 redirects within the backend's origin; Java follows them to any host) |
+| Jackson's `InstantDeserializer` for `UrnMapperResponse.createdAt` | `src/client/jackson-instant.ts` |
 | `GlobalExceptionHandler`, `TracingFilter` | `src/app.ts` |
 | `spring-boot-starter-opentelemetry` (OTLP traces and metrics) | `src/telemetry.ts` (`@opentelemetry/sdk-node`, imported first by `server.ts`) |
 | `RootController`, Actuator `/health`, `/info` | `src/routes/root.ts` |
@@ -55,30 +64,45 @@ break the schema. Nothing validates responses at runtime.
 
 ## Parity with the Java service
 
-`npm run parity` sends the same requests to both services and compares status, content type and
-body. It was run against the Java jar built from `main` with both services pointing at WireMock: all
-18 requests matched, and backend 404/500, invalid UUID and upper-case UUID cases matched as well,
-including error message text. Timestamps, trace ids and `/health` component details are excluded from
-the comparison.
+Two scripts send the same requests to both services and compare status, content type and body
+(timestamps, trace ids and `/health` component details excluded). Both services use the same WireMock.
 
-A further 21 malformed backend replies were compared by hand (a `sourceId`, `targetId` or other field
-that is an object, array, number, boolean or null; a bad `createdAt`; a body that is an array or not
-JSON). 20 matched; the missing-`targetId` case is listed below. The port reads the reply as Jackson
-reads it into `UrnMapperResponse`: numbers and booleans become strings (`1.50` becomes `"1.50"`),
-objects and arrays fail with Java's `Error while extracting response ...` 500, and `createdAt` must be
-an ISO instant or epoch number.
+- `npm run parity`: 18 requests to the service's own routes (valid and invalid URNs, `refresh`
+  spellings, unknown routes, `/`, `/health`).
+- `npm run parity:backend`: 116 backend replies stubbed in WireMock, one URN each: fields that are
+  objects, arrays, numbers, booleans or null; 87 `createdAt` values (impossible dates, leap seconds,
+  offsets, extended years, epoch numbers and strings, range limits); bodies that are arrays, null,
+  empty, HTML or not JSON; backend 404/500/503 and connection faults. It also checks whether each
+  service resends `CJSCPPUID` after a redirect to another host.
+
+Results against the Java service (`037419c` with [`java-fix/`](java-fix/)) on 30 November 2026, in
+[`parity-results/20261130-ms05/`](parity-results/20261130-ms05/):
+
+| | Routes | Backend replies |
+|---|---|---|
+| `main` | 18/18 match | 77/116 match; 32 `createdAt` values read differently from Jackson; 7 differ only in the error message |
+| `ms05-review` | 18/18 match | 50/116 match; the other 66 have the same status, content type and body shape and differ only in the error message (a status text instead of Java's exception detail); the cross-origin redirect is refused |
 
 This is a bounded check of the cases above. It does not prove full API equivalence, and concurrent
-cache updates are covered by the test suite, not by the parity script.
+cache updates and cache expiry are covered by the test suite, not by the parity scripts.
 
-Deliberate differences:
+Deliberate differences on `ms05-review` (the first three are the MS05 production fixes):
 
+- **Server errors don't expose internal details.** A 5xx, or an error status passed through from the
+  backend, returns the status text (`Internal Server Error`, `Not Found`, `Service Unavailable`) as
+  `message`; the detail (backend URL with the case URN, network error, reply body, Java-style
+  extraction message) is logged by `GlobalExceptionHandler` under the `traceId` in the response.
+  Status codes are unchanged, and 4xx messages about the request (invalid URN or `refresh`, unknown
+  route) are still returned. Java returns every exception message.
+- **Redirects are followed only within the backend's origin.** A redirect to another scheme, host or
+  port, or a sixth redirect, fails the lookup with a 500 without contacting the other host, so
+  `CJSCPPUID` never leaves the backend. Java follows up to 5 redirects anywhere and resends it.
+- **The cache expires and is bounded.** Entries expire after `CACHE_TTL_SECONDS` (1 hour) and the
+  least recently used are evicted beyond `CACHE_MAX_ENTRIES` (10,000). Java's `ConcurrentMapCache` keeps
+  every URN forever, so `refresh=false` could return a stale mapping indefinitely.
 - **A slow lookup cannot overwrite a newer refresh.** Each backend call is numbered when it starts and
   only cached if no later call has been cached. In Java both `@Cacheable` and the refresh path write
   when the call finishes, so a delayed lookup can replace a newer mapping.
-- A backend reply with no `targetId` returns 500 `Invalid UUID string: undefined`. Java returns 500
-  with a `NullPointerException` message (`Cannot invoke "String.length()" ...`).
-
 - An invalid `refresh` value (for example `?refresh=maybe`) returns **400**. Java returned 500
   because the type-conversion error fell through to the catch-all handler.
 - Backend calls time out after `CP_BACKEND_TIMEOUT_MS`, counted over the whole call including redirects.
@@ -86,7 +110,8 @@ Deliberate differences:
   applies to each read, so a slow backend can still hold a request for longer.
 - Blank or malformed config fails at startup, including an empty or out-of-range port. Java started,
   then failed every request.
-- An uncaught error is logged as FATAL, with the buffered logs flushed, before the process exits.
+- Any uncaught error, including one during startup (bad config, telemetry, failing to listen), is
+  logged as FATAL, with the buffered logs flushed, before the process exits.
 - `/health` reports `livenessState`, `readinessState` and `ping`, but not Spring's `diskSpace` or
   `ssl` components.
 - Errors are logged with a structured `err` object (`err.stack`) instead of the stack trace being
@@ -94,28 +119,35 @@ Deliberate differences:
 - Log lines have no `thread_name` field (Node is single-threaded).
 - Logs are written to stdout asynchronously (like logback's `AsyncAppender`) and flushed on shutdown.
 
+The backend reply is read as Jackson reads it into `UrnMapperResponse`: numbers and booleans become
+strings (`1.50` becomes `"1.50"`), objects and arrays fail with a 500, and `createdAt` must be
+something Jackson's `InstantDeserializer` accepts, checked case by case against the Java service
+(for example `2025-02-29T00:00:00Z` and `+0100` offsets fail, `23:59:60`, `""` and `"1700000000"` are
+accepted). On `main` the reader used `Date.parse`, which disagreed with Java on 32 of those cases.
+
 Error bodies keep Java's `"error": null`, and a mapping without `sourceId` returns `"caseUrn": null`,
 as Java does; the spec now marks both fields nullable.
 
-## Known issues in both services
+## Known issues
 
-The port keeps these so that responses stay identical to the Java service. Each should be fixed in both.
+Fixed on `ms05-review` but still present in the Java service: error responses exposing internal
+details, redirects to another host keeping the `CJSCPPUID` header, and the unbounded cache (above).
 
-- **Error responses expose internal details.** The error handler returns the exception message to the
-  caller. When the backend is unreachable that includes the full backend URL with the case URN and the
-  underlying network error, for example `I/O error on GET request for "http://<backend>:8081/...?sourceId=..."`.
-  Callers should get a generic message, with the detail logged against the `traceId`.
-- **A 2xx reply that isn't a JSON mapping** (an empty body, or an HTML page from a proxy) is returned as
-  a 500 with an internal error message, rather than a clear "invalid backend response" error.
-- **Redirects to another host keep the `CJSCPPUID` header.** Both clients follow up to 5 redirects and
-  resend the header wherever they lead. The backend is internal, so the risk is low; limiting redirects to
-  the same host would remove it.
+Still open in both:
+
+- **A 2xx reply that isn't a JSON mapping** (an empty body, or an HTML page from a proxy) is a 500
+  rather than a clear "invalid backend response" error. On `ms05-review` the caller sees only
+  `Internal Server Error`; the log has the detail.
+- A backend reply without `targetId` is a 500 in both, with different logged messages (Java's is a
+  `NullPointerException`).
 
 ## Benchmarks
 
 See [BENCHMARKS.md](BENCHMARKS.md) for startup, memory and throughput against the Java image, and
 for a connection-reuse bug found in the Java service; the fix is in [`java-fix/`](java-fix/). [CODE-COMPARISON.md](CODE-COMPARISON.md)
-compares lines of code, test coverage and the scenarios each test suite covers.
+compares lines of code, test coverage and the scenarios each test suite covers. Both were measured on
+`main`; [MS05-REVIEW.md](MS05-REVIEW.md) gives the code size and tests for `ms05-review`, whose
+benchmarks have not been run yet.
 
 ## Before deploying
 
@@ -134,7 +166,7 @@ compares lines of code, test coverage and the scenarios each test suite covers.
 - **Application Insights:** the Java image ran the App Insights Java agent
   (`lib/applicationinsights.json`). Request telemetry needs `@azure/monitor-opentelemetry` added
   before this can replace it in an environment that relies on App Insights.
-- **Cache:** like Spring's default `ConcurrentMapCache`, the cache has no TTL or size limit and is
-  per pod. Every distinct URN looked up stays in memory, and `refresh=false` can return a stale
-  mapping indefinitely. Agree expiry and eviction rules before production, and size memory from a
-  workload with many distinct URNs: the benchmarks use a single URN.
+- **Cache:** per pod, with a 1-hour TTL and at most 10,000 entries (about 2.4 MiB) by default. Agree
+  the expiry with the service owners (Java's cache never expires, and `refresh=true` is the only way
+  to see a changed mapping sooner), and benchmark a workload with many distinct URNs: the
+  benchmarks use a single URN.

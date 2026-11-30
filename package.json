@@ -21,6 +21,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "parity": "tsx scripts/parity-check.ts",
+    "parity:backend": "tsx scripts/backend-parity-check.ts",
     "coverage": "vitest run --coverage"
   },
   "dependencies": {

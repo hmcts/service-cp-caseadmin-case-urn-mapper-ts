@@ -33,14 +33,14 @@ export interface components {
              */
             caseId?: string;
             /**
-             * @description Unique reference number for the case
+             * @description Unique reference number for the case; null when the backend mapping has no sourceId
              * @example CIK1JQKECS
              */
-            caseUrn: string;
+            caseUrn: string | null;
         };
         ErrorResponse: {
-            /** @description Machine-readable error code */
-            error?: string;
+            /** @description Machine-readable error code; the service always sends null */
+            error?: string | null;
             /** @description Human-readable error message */
             message?: string;
             /** @description Additional error context */
@@ -87,6 +87,33 @@ export interface operations {
             };
             /** @description Bad input parameter */
             400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description No mapping for the case URN (the backend returned 404) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description The backend could not be reached or returned an unusable reply */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Any other error status returned by the backend, passed through */
+            default: {
                 headers: {
                     [name: string]: unknown;
                 };

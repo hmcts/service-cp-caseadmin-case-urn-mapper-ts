@@ -29,8 +29,15 @@ curl localhost:4550/urnmapper/CT98KRYCAP
 ## API types
 
 `src/generated/api.ts` is generated from `openapi/openapi-spec.yml`, a copy of the spec in
-`api-cp-caseadmin-case-urn-mapper` at commit `a458a65`. After a spec change, copy it over and run
-`npm run generate:api`. `test/contract.test.ts` validates real responses against the spec schemas.
+`api-cp-caseadmin-case-urn-mapper` at commit `a458a65`, changed to describe what the Java service
+actually returns: `caseUrn` and `error` are nullable, and the 404, 500 and passed-through backend
+errors are documented as `ErrorResponse`. Those changes should be raised upstream. After a spec change,
+run `npm run generate:api`.
+
+`test/contract.test.ts` holds test-time contract checks: for each status the route returns (200,
+including `caseUrn: null`; 400; 404; 500; a passed-through 503) it validates the app's response against
+the schema the spec documents for that status, and it checks that the validator rejects bodies that
+break the schema. Nothing validates responses at runtime.
 
 ## Java to TypeScript mapping
 
@@ -87,8 +94,8 @@ Deliberate differences:
 - Log lines have no `thread_name` field (Node is single-threaded).
 - Logs are written to stdout asynchronously (like logback's `AsyncAppender`) and flushed on shutdown.
 
-Error bodies keep Java's `"error": null`, although the spec types `error` as a string, so existing
-clients see identical bodies.
+Error bodies keep Java's `"error": null`, and a mapping without `sourceId` returns `"caseUrn": null`,
+as Java does; the spec now marks both fields nullable.
 
 ## Known issues in both services
 

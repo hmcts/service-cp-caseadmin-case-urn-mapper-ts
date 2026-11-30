@@ -5,8 +5,7 @@ import type { components } from '../../src/generated/api.js';
 import { createLogger } from '../../src/logger.js';
 
 export type CaseMapperResponse = components['schemas']['CaseMapperResponse'];
-// As sent: "error" is null, although the spec types it as a string.
-export type ErrorBody = Omit<components['schemas']['ErrorResponse'], 'error'> & { error: null };
+export type ErrorBody = components['schemas']['ErrorResponse'];
 
 export const BACKEND_PATH = '/system-id-mapper-api/rest/systemid/mappings';
 export const CJSCPPUID = 'MOCK-CJSCPPUID';

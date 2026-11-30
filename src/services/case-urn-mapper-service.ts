@@ -3,10 +3,8 @@ import { HttpError } from '../errors.js';
 import type { components } from '../generated/api.js';
 import type { Logger } from '../logger.js';
 
-// caseUrn is null when the backend response has no sourceId, which is what the Java service sends.
-export type CaseMapperResponse = Omit<components['schemas']['CaseMapperResponse'], 'caseUrn'> & {
-  caseUrn: string | null;
-};
+// caseUrn is null when the backend response has no sourceId, as in the Java service (and the spec).
+export type CaseMapperResponse = components['schemas']['CaseMapperResponse'];
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 

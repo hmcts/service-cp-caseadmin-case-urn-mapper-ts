@@ -94,7 +94,7 @@ What each suite actually checks, by behaviour rather than by test count.
 | Unparseable `refresh` value | ❌ (returns 500) | ✅ (400) |
 | Unknown route → Spring-style 404 | ✅ (handler unit test) | ✅ (HTTP) |
 | Error body shape and key order | ✅ (handler unit test) | ✅ (HTTP) |
-| Responses validated against the OpenAPI schema at runtime | ❌³ | ✅ |
+| Responses checked against the OpenAPI schemas in tests (every status, nullable fields, negative cases) | ❌³ | ✅ (test time only) |
 | Root welcome message, `/health` UP | ✅ | ✅ |
 | `/health/liveness`, `/health/readiness` | ❌ | ✅ |
 | `/prometheus` metrics exposed | ❌⁴ | ❌ |

@@ -71,9 +71,8 @@ export function buildApp({ config, logger }: AppDependencies): FastifyInstance {
     );
   });
 
-  // Same keys and order as the Java service's serialised ErrorResponse. Note it sends "error": null,
-  // which the spec types as string; kept so existing clients see identical bodies.
-  const errorBody = (traceId: string, message: string): Omit<ErrorResponse, 'error'> & { error: null } => ({
+  // Same keys and order as the Java service's serialised ErrorResponse, including "error": null.
+  const errorBody = (traceId: string, message: string): ErrorResponse => ({
     details: {},
     error: null,
     message,

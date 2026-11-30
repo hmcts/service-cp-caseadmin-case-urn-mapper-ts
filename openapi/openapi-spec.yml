@@ -1,3 +1,6 @@
+# Copied from api-cp-caseadmin-case-urn-mapper at a458a65, then changed (MS05 review) to describe what
+# the Java service actually returns, which the TS port keeps: caseUrn and error can be null, and the
+# 404, 500 and passed-through backend errors use ErrorResponse. These changes should go upstream.
 openapi: 3.0.0
 info:
   title: Common Platform API Case URN Mapper
@@ -55,6 +58,24 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/ErrorResponse"
+        '404':
+          description: No mapping for the case URN (the backend returned 404)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        '500':
+          description: The backend could not be reached or returned an unusable reply
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        default:
+          description: Any other error status returned by the backend, passed through
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
 components:
   schemas:
     CaseMapperResponse:
@@ -68,15 +89,17 @@ components:
           format: uuid
           example: "8a759185-73cc-479f-a420-38db2aa54cf2"
         caseUrn:
-          description: Unique reference number for the case
+          description: Unique reference number for the case; null when the backend mapping has no sourceId
           type: string
+          nullable: true
           example: "CIK1JQKECS"
     ErrorResponse:
       type: object
       properties:
         error:
           type: string
-          description: Machine-readable error code
+          nullable: true
+          description: Machine-readable error code; the service always sends null
         message:
           type: string
           description: Human-readable error message

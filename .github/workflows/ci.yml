@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main]
+    branches: [main, ms05-review]
 
 jobs:
   build:
@@ -15,6 +15,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Fails the build on any known advisory in the dependencies that ship in the image.
+      - name: Production dependency audit
+        run: npm audit --omit=dev --audit-level=low
       - name: Generated API types are up to date
         run: npm run generate:api && git diff --exit-code src/generated
       - run: npm run typecheck

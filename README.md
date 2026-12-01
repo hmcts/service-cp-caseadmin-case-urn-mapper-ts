@@ -6,11 +6,12 @@ it maps a case URN to a case ID by calling the CP system-id-mapper, and caches r
 
 Stack: Node 22, TypeScript, Fastify 5, pino, OpenTelemetry. Tests use Vitest.
 
-> **Branches.** `main` (`a5b0a62`) is the port as reviewed in MS05. `ms05-review` applies that review:
-> patched dependencies with a CI audit, a nullable-aware OpenAPI spec with test-time contract checks,
-> Jackson-exact `createdAt` parsing, FATAL logging for startup failures, and fixes for the three
-> production issues below, which deliberately break parity with Java on error messages, cross-origin
-> redirects and cache lifetime. See [MS05-REVIEW.md](MS05-REVIEW.md). This README describes `ms05-review`.
+> **Branches.** `main` is the port with the MS05 code review applied: patched dependencies with a CI
+> audit, a nullable-aware OpenAPI spec with test-time contract checks, Jackson-exact `createdAt`
+> parsing, FATAL logging for startup failures, and fixes for the three production issues below, which
+> deliberately break parity with Java on error messages, cross-origin redirects and cache lifetime.
+> See [MS05-REVIEW.md](MS05-REVIEW.md). `parity` is the like-for-like port as it was reviewed
+> (`a5b0a62`, also tagged `pre-review-main`). This README describes `main`.
 
 ## Running
 

@@ -1,5 +1,7 @@
 # MS05 code review: what was done
 
+> **1 Dec 2026:** `ms05-review` was merged into `main`, so `main` is now the port with the review applied. The port as reviewed (`a5b0a62`) is on the `parity` branch and tagged `pre-review-main`; below, "`main`" means that reviewed version.
+
 The MS05 / COE02 code review of this TypeScript port (reviewed 23 November 2026, at `main` =
 `a5b0a62`) is applied on the `ms05-review` branch. `main` is unchanged, so the two can be compared:
 `main` is the port without the review, `ms05-review` with it.

@@ -7,10 +7,10 @@ it maps a case URN to a case ID by calling the CP system-id-mapper, and caches r
 Stack: Node 22, TypeScript, Fastify 5, pino, OpenTelemetry. Tests use Vitest.
 
 > **Branches.** `main` is the port with the MS05 code review applied: patched dependencies with a CI
-> audit, a nullable-aware OpenAPI spec with test-time contract checks, Jackson-exact `createdAt`
-> parsing, FATAL logging for startup failures, and fixes for the three production issues below, which
+> audit, a nullable-aware OpenAPI spec with test-time contract checks, `createdAt` parsing that
+> matches Jackson on every value compared, FATAL logging for startup failures, and fixes for the three production issues below, which
 > deliberately break parity with Java on error messages, cross-origin redirects and cache lifetime.
-> See [MS05-REVIEW.md](MS05-REVIEW.md). `parity` is the like-for-like port as it was reviewed
+> See [MS05-REVIEW.md](MS05-REVIEW.md) and, for the revalidation of 1 December, [REVIEW-DEC02.md](REVIEW-DEC02.md). `parity` is the like-for-like port as it was reviewed
 > (`a5b0a62`, also tagged `pre-review-main`). This README describes `main`.
 
 ## Running
@@ -83,6 +83,7 @@ Results against the Java service (`037419c` with [`java-fix/`](java-fix/)) on 30
 |---|---|---|
 | `main` | 18/18 match | 77/116 match; 32 `createdAt` values read differently from Jackson; 7 differ only in the error message |
 | `ms05-review` | 18/18 match | 50/116 match; the other 66 have the same status, content type and body shape and differ only in the error message (a status text instead of Java's exception detail); the cross-origin redirect is refused |
+| `review-dec02` (2 December, [`20261202-review-dec02/`](parity-results/20261202-review-dec02/)) | 18/18 match | 157 replies (41 new `createdAt` boundary values): 74 match, 83 differ only in the error message, 0 differ otherwise |
 
 This is a bounded check of the cases above. It does not prove full API equivalence, and concurrent
 cache updates and cache expiry are covered by the test suite, not by the parity scripts.
@@ -102,7 +103,8 @@ Deliberate differences on `ms05-review` (the first three are the MS05 production
   least recently used are evicted beyond `CACHE_MAX_ENTRIES` (10,000). Java's `ConcurrentMapCache` keeps
   every URN forever, so `refresh=false` could return a stale mapping indefinitely.
 - **A slow lookup cannot overwrite a newer refresh.** Each backend call is numbered when it starts and
-  only cached if no later call has been cached. In Java both `@Cacheable` and the refresh path write
+  only cached if no later call has been cached, even if that newer entry has since been evicted (the
+  ordering is kept per URN while any call for it is running). In Java both `@Cacheable` and the refresh path write
   when the call finishes, so a delayed lookup can replace a newer mapping.
 - An invalid `refresh` value (for example `?refresh=maybe`) returns **400**. Java returned 500
   because the type-conversion error fell through to the catch-all handler.
@@ -122,8 +124,10 @@ Deliberate differences on `ms05-review` (the first three are the MS05 production
 
 The backend reply is read as Jackson reads it into `UrnMapperResponse`: numbers and booleans become
 strings (`1.50` becomes `"1.50"`), objects and arrays fail with a 500, and `createdAt` must be
-something Jackson's `InstantDeserializer` accepts, checked case by case against the Java service
-(for example `2025-02-29T00:00:00Z` and `+0100` offsets fail, `23:59:60`, `""` and `"1700000000"` are
+something Jackson's `InstantDeserializer` accepts. This was checked against the Java service, over HTTP
+and directly with the service's own Jackson (728 values, all agreeing; see
+[`parity-results/20261202-review-dec02/`](parity-results/20261202-review-dec02/)), which is evidence
+for the values compared rather than a proof for every input (for example `2025-02-29T00:00:00Z` and `+0100` offsets fail, `23:59:60`, `""` and `"1700000000"` are
 accepted). On `main` the reader used `Date.parse`, which disagreed with Java on 32 of those cases.
 
 Error bodies keep Java's `"error": null`, and a mapping without `sourceId` returns `"caseUrn": null`,
@@ -131,8 +135,12 @@ as Java does; the spec now marks both fields nullable.
 
 ## Known issues
 
-Fixed on `ms05-review` but still present in the Java service: error responses exposing internal
-details, redirects to another host keeping the `CJSCPPUID` header, and the unbounded cache (above).
+Fixed on `main` (since the MS05 review) but still present in the Java service: error responses
+exposing internal details, redirects to another host keeping the `CJSCPPUID` header, and the
+unbounded cache (above). The revalidation of 1 December found three more, now fixed: an older
+in-flight lookup could re-cache a stale mapping after LRU eviction, a critical advisory in a
+development dependency (`cross-spawn`, via ESLint), and four extreme `createdAt` values read
+differently from Java ([REVIEW-DEC02.md](REVIEW-DEC02.md)).
 
 Still open in both:
 

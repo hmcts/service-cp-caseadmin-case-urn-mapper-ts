@@ -5,7 +5,7 @@ the changes in [`java-fix/`](java-fix/): the connection-reuse fix, then the code
 for timeouts, redirects, tracing and a blank `CJSCPPUID`, with a new client integration test). The TS
 figures include the undici client, async logging, redirect handling, OpenTelemetry and the timeout
 test added after the first benchmarks, and the fixes from the second review (cache write ordering and
-a Jackson-equivalent reader for the backend reply). Performance figures are in [BENCHMARKS.md](BENCHMARKS.md).
+a reader for the backend reply that follows Jackson's rules). Performance figures are in [BENCHMARKS.md](BENCHMARKS.md).
 
 These figures are for `main` (`a5b0a62`). The `ms05-review` branch, which applies the MS05 code review,
 has 600 lines of production code and 184 tests; see [MS05-REVIEW.md](MS05-REVIEW.md#code-size-and-tests).

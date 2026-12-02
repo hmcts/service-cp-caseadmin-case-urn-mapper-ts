@@ -1,0 +1,20 @@
+MATCH   /
+MATCH   /health
+MATCH   /urnmapper/CT98KRYCAP
+MATCH   /urnmapper/CT98KRYCAP?refresh=true
+MATCH   /urnmapper/CT98KRYCAP?refresh=false
+MATCH   /urnmapper/CT98KRYCAP?refresh=TRUE
+MATCH   /urnmapper/CT98KRYCAP?refresh=yes
+MATCH   /urnmapper/CT98KRYCAP?refresh=
+MATCH   /urnmapper/32D90374026-1
+MATCH   /urnmapper/short-urn
+MATCH   /urnmapper/AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+MATCH   /urnmapper/32D90374026-
+MATCH   /urnmapper/NONE%20ALPHANUM
+MATCH   /urnmapper/%3Cscript%3E
+MATCH   /urnmapper/
+MATCH   /urnmapper
+MATCH   /something-else
+MATCH   /something-else?x=1
+
+18/18 responses match

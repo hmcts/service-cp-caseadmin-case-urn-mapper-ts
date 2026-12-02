@@ -1,0 +1,328 @@
+MATCH    valid mapping
+MATCH    sourceId missing (caseUrn null)
+MATCH    sourceId null
+MATCH    sourceId number 1.50
+MATCH    sourceId boolean
+MESSAGE  sourceId object
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  sourceId array
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  targetId missing
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Cannot invoke \"String.length()\" because \"<parameter1>\" is null"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  targetId null
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Cannot invoke \"String.length()\" because \"<parameter1>\" is null"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  targetId number
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Invalid UUID string: 42"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  targetId object
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  targetId array
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MATCH    targetId upper case
+MESSAGE  targetId not a UUID
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Invalid UUID string: not-a-uuid"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  mappingId object
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  sourceType array
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MATCH    unknown field object
+MATCH    createdAt Z
+MATCH    createdAt +01:00
+MESSAGE  createdAt +0100
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  createdAt +01
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  createdAt no seconds
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MATCH    createdAt 9 fraction digits
+MESSAGE  createdAt 10 fraction digits
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MATCH    createdAt lower-case t and z
+MATCH    createdAt 2024-02-29 (leap year)
+MESSAGE  createdAt 2025-02-29
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  createdAt 2026-02-30
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  createdAt 2025-04-31
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  createdAt 1900-02-29
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MATCH    createdAt 2000-02-29
+MESSAGE  createdAt month 13
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  createdAt day 00
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MATCH    createdAt hour 24
+MESSAGE  createdAt minute 60
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MATCH    createdAt 23:59:60 (leap second)
+MESSAGE  createdAt 00:00:60
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MATCH    createdAt offset +18:00
+MESSAGE  createdAt offset +19:00
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  createdAt offset +01:60
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MATCH    createdAt 24:00:00
+MESSAGE  createdAt 24:00:01
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MATCH    createdAt 2025-01-01T23:59:60 (not a leap second day)
+MESSAGE  createdAt 23:58:60
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  createdAt offset +18:01
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MATCH    createdAt offset -18:00
+MATCH    createdAt offset +01:00:30
+MESSAGE  createdAt offset +010030
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MATCH    createdAt offset -00:00
+MESSAGE  createdAt offset +1:00
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MATCH    createdAt lower-case offset z with +
+MATCH    createdAt fraction dot only
+MESSAGE  createdAt comma fraction
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MATCH    createdAt year 0000
+MATCH    createdAt year -0001
+MATCH    createdAt year +10000
+MESSAGE  createdAt year 10000 no sign
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  createdAt year +2025
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MATCH    createdAt surrounding spaces
+MATCH    createdAt whitespace only
+MATCH    createdAt negative numeric string
+MATCH    createdAt decimal numeric string
+MESSAGE  createdAt huge numeric string
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  createdAt 1-digit month
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  createdAt space separator
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  createdAt with zone id
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  createdAt date only
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  createdAt no zone
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MATCH    createdAt empty string
+MATCH    createdAt numeric string
+MATCH    createdAt epoch number
+MATCH    createdAt epoch decimal
+MATCH    createdAt max instant number
+MESSAGE  createdAt past max instant number
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MATCH    createdAt min instant number
+MESSAGE  createdAt past min instant number
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  createdAt number beyond long
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MATCH    createdAt exponent number
+MESSAGE  createdAt huge exponent number
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MATCH    createdAt negative decimal number
+MATCH    createdAt max instant string
+MESSAGE  createdAt past max instant string
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MATCH    createdAt +1000000000 year
+MESSAGE  createdAt +1000000001 year
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MATCH    createdAt 24:00:00.000
+MATCH    createdAt 24:00:00 on 31 Dec
+MATCH    createdAt numeric string with plus
+MATCH    createdAt numeric string dot only
+MATCH    createdAt numeric string leading dot
+MESSAGE  createdAt exponent string
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  createdAt sign only
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  createdAt dot only string
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  createdAt two dots
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  createdAt two signs
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  createdAt inner sign
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MATCH    createdAt offset +0000
+MESSAGE  createdAt offset -0000
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MATCH    createdAt offset +00
+MATCH    createdAt offset +00:00
+MATCH    createdAt offset +00:00:00
+MATCH    createdAt fraction and +0000
+MESSAGE  createdAt not a date
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  createdAt boolean
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  createdAt object
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  createdAt review: negative year zero
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  createdAt review: 24:00 on the last day of +1000000000
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  createdAt review: max date-time with -01:00
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  createdAt review: min date-time with +01:00
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  createdAt negative year zero, 5 digits
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MATCH    createdAt positive year zero, 5 digits
+MESSAGE  createdAt negative year zero, end of year
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MATCH    createdAt Instant.MAX
+MATCH    createdAt leap second on the max date
+MATCH    createdAt max via -01:00
+MATCH    createdAt max date, -18:00
+MESSAGE  createdAt max date, -18:00, one second over
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  createdAt max date, offset -00:00:01
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MATCH    createdAt max date, offset +00:00:01
+MATCH    createdAt max date, 24:00 with +01:00
+MATCH    createdAt max date, 24:00 with +00:00:01
+MATCH    createdAt year past max, back in range via +01:00
+MATCH    createdAt year past max, back in range via +18:00
+MATCH    createdAt Instant.MIN
+MATCH    createdAt min via +01:00
+MESSAGE  createdAt min via +01:00, one second under
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MATCH    createdAt min date, +18:00
+MESSAGE  createdAt min date, +18:00, one second under
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MATCH    createdAt min date, -18:00
+MESSAGE  createdAt min date, offset +00:00:01
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MATCH    createdAt min date, leap second
+MATCH    createdAt year before min, back in range via -01:00
+MATCH    createdAt year before min, back in range via -18:00
+MESSAGE  createdAt 10-digit year past max
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  createdAt 10-digit year before min
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  createdAt 11-digit year
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MATCH    createdAt 9999-12-31T24:00
+MATCH    createdAt +10000-02-29 (leap)
+MATCH    createdAt 0000-02-29 (leap)
+MESSAGE  createdAt -0001-02-29 (not leap)
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MATCH    createdAt -0004-02-29 (leap)
+MESSAGE  createdAt -0100-02-29 (not leap)
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MATCH    createdAt -0400-02-29 (leap)
+MATCH    createdAt 24:00 on 31 Dec with +01:00
+MATCH    createdAt min instant numeric string
+MESSAGE  createdAt past min instant numeric string
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  body array
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  body null
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Cannot invoke \"uk.gov.hmcts.cp.client.UrnMapperResponse.getSourceId()\" because the return value of \"org.springframework.http.ResponseEntity.getBody()\" is null"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  body number
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  body string
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  body not JSON
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Error while extracting response for type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [application/json]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  body empty
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Cannot invoke \"uk.gov.hmcts.cp.client.UrnMapperResponse.getSourceId()\" because the return value of \"org.springframework.http.ResponseEntity.getBody()\" is null"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  HTML page
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Could not extract response: no suitable HttpMessageConverter found for response type [class uk.gov.hmcts.cp.client.UrnMapperResponse] and content type [text/html]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  backend 404
+   java: {"status":404,"type":"application/json","body":{"details":{},"error":null,"message":"404 Not Found on GET request for \"http://urn-wiremock:8080/system-id-mapper-api/rest/systemid/mappings\": \"{\"error\":\"not found\"}\""}}
+   ts:   {"status":404,"type":"application/json","body":{"details":{},"error":null,"message":"Not Found"}}
+MESSAGE  backend 500
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"500 Internal Server Error on GET request for \"http://urn-wiremock:8080/system-id-mapper-api/rest/systemid/mappings\": \"boom\""}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  backend 503 no body
+   java: {"status":503,"type":"application/json","body":{"details":{},"error":null,"message":"503 Service Unavailable on GET request for \"http://urn-wiremock:8080/system-id-mapper-api/rest/systemid/mappings\": [no body]"}}
+   ts:   {"status":503,"type":"application/json","body":{"details":{},"error":null,"message":"Service Unavailable"}}
+MESSAGE  backend connection reset
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"I/O error on GET request for \"http://urn-wiremock:8080/system-id-mapper-api/rest/systemid/mappings\": HTTP/1.1 header parser received no bytes"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+MESSAGE  backend garbage
+   java: {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"I/O error on GET request for \"http://urn-wiremock:8080/system-id-mapper-api/rest/systemid/mappings\": parsing HTTP/1.1 status line, receiving [lskdu018973t09sylgasjkfg1][]'./.sdlv], parser state [STATUS_LINE]"}}
+   ts:   {"status":500,"type":"application/json","body":{"details":{},"error":null,"message":"Internal Server Error"}}
+REDIRECT java: status 200, other host called, CJSCPPUID resent
+REDIRECT ts: status 500, other host not called
+
+74/157 backend replies match; 83 differ only in the error message; 0 differ otherwise
+Message only: sourceId object; sourceId array; targetId missing; targetId null; targetId number; targetId object; targetId array; targetId not a UUID; mappingId object; sourceType array; createdAt +0100; createdAt +01; createdAt no seconds; createdAt 10 fraction digits; createdAt 2025-02-29; createdAt 2026-02-30; createdAt 2025-04-31; createdAt 1900-02-29; createdAt month 13; createdAt day 00; createdAt minute 60; createdAt 00:00:60; createdAt offset +19:00; createdAt offset +01:60; createdAt 24:00:01; createdAt 23:58:60; createdAt offset +18:01; createdAt offset +010030; createdAt offset +1:00; createdAt comma fraction; createdAt year 10000 no sign; createdAt year +2025; createdAt huge numeric string; createdAt 1-digit month; createdAt space separator; createdAt with zone id; createdAt date only; createdAt no zone; createdAt past max instant number; createdAt past min instant number; createdAt number beyond long; createdAt huge exponent number; createdAt past max instant string; createdAt +1000000001 year; createdAt exponent string; createdAt sign only; createdAt dot only string; createdAt two dots; createdAt two signs; createdAt inner sign; createdAt offset -0000; createdAt not a date; createdAt boolean; createdAt object; createdAt review: negative year zero; createdAt review: 24:00 on the last day of +1000000000; createdAt review: max date-time with -01:00; createdAt review: min date-time with +01:00; createdAt negative year zero, 5 digits; createdAt negative year zero, end of year; createdAt max date, -18:00, one second over; createdAt max date, offset -00:00:01; createdAt min via +01:00, one second under; createdAt min date, +18:00, one second under; createdAt min date, offset +00:00:01; createdAt 10-digit year past max; createdAt 10-digit year before min; createdAt 11-digit year; createdAt -0001-02-29 (not leap); createdAt -0100-02-29 (not leap); createdAt past min instant numeric string; body array; body null; body number; body string; body not JSON; body empty; HTML page; backend 404; backend 500; backend 503 no body; backend connection reset; backend garbage

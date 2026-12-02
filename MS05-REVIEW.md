@@ -1,5 +1,7 @@
 # MS05 code review: what was done
 
+> **2 Dec 2026:** the revalidation of 1 December is answered in [REVIEW-DEC02.md](REVIEW-DEC02.md).
+>
 > **1 Dec 2026:** `ms05-review` was merged into `main`, so `main` is now the port with the review applied. The port as reviewed (`a5b0a62`) is on the `parity` branch and tagged `pre-review-main`; below, "`main`" means that reviewed version.
 
 The MS05 / COE02 code review of this TypeScript port (reviewed 23 November 2026, at `main` =
@@ -16,7 +18,7 @@ commit, the evidence, and any change to parity with the Java service.
 | Production dependency advisories | High | `cc7fcba` | `npm audit --omit=dev`: 0 vulnerabilities; CI fails on any | Unchanged |
 | Contract assurance overstated | Medium | `2a299d7` | Spec marks `caseUrn` and `error` nullable, documents 404/500/default; contract tests cover every status, the null paths and negative cases | Unchanged (spec follows Java) |
 | CI never ran | Medium | n/a (the finding was wrong) | Green runs existed on `main` at the reviewed SHA; branch runs green | n/a |
-| Instant validation gap | Low | `23883c6` | `createdAt` read exactly as Jackson reads it, checked on 87 values against Java | **Improved**: 32 differences on `main`, 0 now |
+| Instant validation gap | Low | `23883c6` | `createdAt` read as Jackson reads it on the 87 values checked against Java (see [REVIEW-DEC02.md](REVIEW-DEC02.md) for four extreme values fixed later) | **Improved**: 32 differences on `main`, 0 now |
 | Early startup failures not FATAL-logged | Low | `4a72cdf` | Handlers installed before config; startup failure logs FATAL, flushes, exits 1 | Unchanged |
 | Recommendation: cross-origin redirects keep `CJSCPPUID` | Known issue | `1a67ac5` | Redirects followed only within the backend's origin | **Deliberately differs** |
 | Recommendation: backend error details returned to callers | Known issue | `2c2e581` | 5xx and passed-through errors return the status text; detail logged under the `traceId` | **Deliberately differs** (message only) |

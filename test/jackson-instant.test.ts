@@ -1,5 +1,5 @@
 // Each expectation was checked against the Java service (Jackson 3, JDK 25) with
-// scripts/backend-parity-check.ts.
+// scripts/backend-parity-check.ts, and against the service's own Jackson with scripts/instant-compare/.
 import { describe, expect, it } from 'vitest';
 import { isInstantNumber, isInstantString } from '../src/client/jackson-instant.js';
 
@@ -77,6 +77,56 @@ describe('isInstantString', () => {
     '+-5',
     '5-5',
     'not-a-date',
+  ])('rejects %j', (value) => {
+    expect(isInstantString(value)).toBe(false);
+  });
+});
+
+// The review of 1 December 2026: negative year zero, and instants that leave (or re-enter) Instant's
+// range once the offset or the 24:00 roll-over is applied. Instant runs from
+// -1000000000-01-01T00:00:00Z to +1000000000-12-31T23:59:59.999999999Z.
+describe('isInstantString at the edges of Instant', () => {
+  it.each([
+    '+1000000000-12-31T23:59:59.999999999Z',
+    '+1000000000-12-31T23:59:60Z',
+    '+1000000000-12-31T22:59:59-01:00',
+    '+1000000000-12-31T05:59:59-18:00',
+    '+1000000000-12-31T23:59:59+00:00:01',
+    '+1000000000-12-31T24:00:00+01:00',
+    '+1000000001-01-01T00:00:00+01:00',
+    '-1000000000-01-01T00:00:00Z',
+    '-1000000000-01-01T01:00:00+01:00',
+    '-1000000000-01-01T00:00:00-18:00',
+    '-1000000000-01-01T23:59:60Z',
+    '-1000000001-12-31T23:00:00-01:00',
+    '+00000-01-01T00:00:00Z',
+    '0000-02-29T00:00:00Z',
+    '-0004-02-29T00:00:00Z',
+    '-0400-02-29T00:00:00Z',
+    '+10000-02-29T00:00:00Z',
+    '9999-12-31T24:00:00Z',
+    '2025-12-31T24:00:00+01:00',
+  ])('accepts %j', (value) => {
+    expect(isInstantString(value)).toBe(true);
+  });
+
+  it.each([
+    '-0000-01-01T00:00:00Z',
+    '+1000000000-12-31T24:00:00Z',
+    '+1000000000-12-31T23:59:59-01:00',
+    '-1000000000-01-01T00:00:00+01:00',
+    '-00000-01-01T00:00:00Z',
+    '-0000-12-31T23:59:59Z',
+    '+1000000000-12-31T06:00:00-18:00',
+    '+1000000000-12-31T23:59:59-00:00:01',
+    '-1000000000-01-01T00:59:59+01:00',
+    '-1000000000-01-01T17:59:59+18:00',
+    '-1000000000-01-01T00:00:00+00:00:01',
+    '+9999999999-01-01T00:00:00Z',
+    '-9999999999-01-01T00:00:00Z',
+    '+10000000000-01-01T00:00:00Z',
+    '-0001-02-29T00:00:00Z',
+    '-0100-02-29T00:00:00Z',
   ])('rejects %j', (value) => {
     expect(isInstantString(value)).toBe(false);
   });

@@ -1,11 +1,12 @@
 // Whether Jackson's InstantDeserializer (Jackson 3 on JDK 25, as in the Java service) would read a
-// value as a java.time.Instant. Each rule below was checked against the running Java service with
-// scripts/backend-parity-check.ts.
+// value as a java.time.Instant. The rules below were derived from, and match on, the cases compared
+// against the running Java service (scripts/backend-parity-check.ts) and against the service's own
+// Jackson and Instant.parse (parity-results/20261202-review-dec02/); they are not a proof of
+// equivalence for every input.
 
 // Instant.MIN and Instant.MAX in epoch seconds.
 const MIN_EPOCH_SECOND = -31557014167219200n;
 const MAX_EPOCH_SECOND = 31556889864403199n;
-const MAX_YEAR = 1_000_000_000;
 
 // A JSON number, read as epoch seconds with an optional fraction.
 export function isInstantNumber(source: string): boolean {
@@ -57,10 +58,11 @@ function isIsoInstant(text: string): boolean {
   // SignStyle.EXCEEDS_PAD: four digits unsigned, more than four only with a sign, '+' only then.
   if (yearSign === '' && yearDigits!.length > 4) return false;
   if (yearSign === '+' && yearDigits!.length <= 4) return false;
+  // Strict parsing rejects a negative zero year ("-0000").
+  if (yearSign === '-' && !/[1-9]/.test(yearDigits!)) return false;
   const year = Number(yearDigits) * (yearSign === '-' ? -1 : 1);
   const [month, day, hour, minute, second] = [mo, d, h, mi, s].map(Number) as [number, number, number, number, number];
 
-  if (Math.abs(year) > MAX_YEAR) return false;
   if (month < 1 || month > 12 || day < 1 || day > daysInMonth(year, month)) return false;
   if (minute > 59) return false;
   // 24:00:00 is the start of the next day; 23:59:60 is read as a leap second on any date.
@@ -68,11 +70,27 @@ function isIsoInstant(text: string): boolean {
   if (hour > 23 && !endOfDay) return false;
   if (second > 59 && !(second === 60 && hour === 23 && minute === 59)) return false;
 
+  let offset = 0;
   if (offSign !== undefined) {
     const [oh, om, os] = [offH, offM, offS ?? '0'].map(Number) as [number, number, number];
     if (oh > 18 || om > 59 || os > 59 || oh * 3600 + om * 60 + os > 18 * 3600) return false;
+    offset = (oh * 3600 + om * 60 + os) * (offSign === '-' ? -1 : 1);
   }
-  return true;
+
+  // The resolved instant, after the offset and the 24:00 roll-over (a leap second reads as :59),
+  // must fit in Instant, as Instant.from checks.
+  const secondOfDay = hour * 3600 + minute * 60 + Math.min(second, 59) - offset;
+  return inRange(epochDay(BigInt(year), month, day) * 86400n + BigInt(secondOfDay));
+}
+
+// Days from 1970-01-01 in the proleptic Gregorian calendar (H. Hinnant's days_from_civil).
+function epochDay(year: bigint, month: number, day: number): bigint {
+  const y = month <= 2 ? year - 1n : year;
+  const era = (y >= 0n ? y : y - 399n) / 400n;
+  const yearOfEra = y - era * 400n;
+  const dayOfYear = BigInt(Math.floor((153 * (month > 2 ? month - 3 : month + 9) + 2) / 5) + day - 1);
+  const dayOfEra = yearOfEra * 365n + yearOfEra / 4n - yearOfEra / 100n + dayOfYear;
+  return era * 146097n + dayOfEra - 719468n;
 }
 
 function daysInMonth(year: number, month: number): number {

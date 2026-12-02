@@ -3,7 +3,7 @@ name: CI
 on:
   pull_request:
   push:
-    branches: [main, ms05-review]
+    branches: [main, ms05-review, review-dec02]
 
 jobs:
   build:
@@ -18,6 +18,11 @@ jobs:
       # Fails the build on any known advisory in the dependencies that ship in the image.
       - name: Production dependency audit
         run: npm audit --omit=dev --audit-level=low
+      # Development tooling (ESLint, Vitest, tsx ...) does not ship in the image, but runs on developer
+      # machines and in CI. Fails on high or critical advisories in any dependency, and prints the full
+      # report (all severities) in the log.
+      - name: Full dependency audit (including dev)
+        run: npm audit --audit-level=high
       - name: Generated API types are up to date
         run: npm run generate:api && git diff --exit-code src/generated
       - run: npm run typecheck

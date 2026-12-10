@@ -9,8 +9,8 @@ figures were taken under different outside load.
 | Label | Image | Code |
 |---|---|---|
 | `java` | `urnmapper-java:latest` (`sha256:f0b5558ad873…`), Temurin 25.0.5 | `hmcts/service-cp-caseadmin-case-urn-mapper` `037419c` + [`java-fix/pooled-rest-template.patch`](../../java-fix/) (the 30 November image) |
-| `ts` (**TS parity**, like-for-like) | `urnmapper-ts:main` (`sha256:4cb2d5fa931a…`), Node 22.23.5 | branch `parity` `a5b0a62` (the 30 November "without the review" image) |
-| `ts-main` (**TS main**, all code reviews applied) | `urnmapper-ts:review-dec02` (`sha256:224f97a79281…`, built 2 Dec 12:29 UTC), Node 22.23.5 | `main` `a2abb1f` |
+| `ts` (**TS parity**, like-for-like) | `urnmapper-ts:main` (`sha256:4cb2d5fa931a…`), Node 22.23.5 | branch `parity` `8872a64` (the 30 November "without the review" image) |
+| `ts-main` (**TS main**, all code reviews applied) | `urnmapper-ts:review-dec02` (`sha256:224f97a79281…`, built 2 Dec 12:29 UTC), Node 22.23.5 | `main` `625b54e` |
 
 All three with their defaults: OpenTelemetry on (no collector, exports fail and are dropped). Parity and main are
 reported separately throughout; they are different builds and are not merged.
@@ -112,7 +112,7 @@ With a 30 s warm-up (`cpu1`, `cpu2`, same session conditions as the TS rows):
 | URN lookup, `refresh=true` | 1 | 1,393 (1,181–1,622) | 31.7% | 32.10 ms | 75.8 ms | 334.2 / 339.1 MiB |
 | | 2 | 3,558 (3,091–3,635) | 15.3% | 12.65 ms | 29.6 ms | 344.9 / 347.5 MiB |
 
-### TS parity (`ts`, `parity` `a5b0a62`)
+### TS parity (`ts`, `parity` `8872a64`)
 
 From `cpu1-ts-rerun` and `cpu2-ts-rerun` (3 Dec, quiet host, same window as TS main).
 
@@ -125,7 +125,7 @@ From `cpu1-ts-rerun` and `cpu2-ts-rerun` (3 Dec, quiet host, same window as TS m
 | URN lookup, `refresh=true` | 1 | 1,389 (1,383–1,438) | 4.0% | 27.42 ms | 109.2 ms | 85.5 / 94.5 MiB |
 | | 2 | 1,607 (1,604–1,643) | 2.4% | 27.40 ms | 54.1 ms | 93.9 / 101.2 MiB |
 
-### TS main (`ts-main`, `main` `a2abb1f`, all code reviews applied)
+### TS main (`ts-main`, `main` `625b54e`, all code reviews applied)
 
 From `cpu1-ts-rerun` and `cpu2-ts-rerun`.
 

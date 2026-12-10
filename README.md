@@ -11,7 +11,7 @@ Stack: Node 22, TypeScript, Fastify 5, pino, OpenTelemetry. Tests use Vitest.
 > matches Jackson on every value compared, FATAL logging for startup failures, and fixes for the three production issues below, which
 > deliberately break parity with Java on error messages, cross-origin redirects and cache lifetime.
 > See [MS05-REVIEW.md](MS05-REVIEW.md) and, for the revalidation of 1 December, [REVIEW-DEC02.md](REVIEW-DEC02.md). `parity` is the like-for-like port as it was reviewed
-> (`a5b0a62`, also tagged `pre-review-main`). This README describes `main`.
+> (`8872a64`, also tagged `pre-review-main`). This README describes `main`.
 
 ## Running
 

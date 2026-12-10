@@ -7,14 +7,14 @@ these (different CPU, OS and virtualisation); compare only within this folder.
 | Label | Image | Code |
 |---|---|---|
 | `java` | `urnmapper-java:latest` (`sha256:f0b5558ad873…`), Temurin 25.0.5 | `hmcts/service-cp-caseadmin-case-urn-mapper` `037419c` + [`java-fix/pooled-rest-template.patch`](../../java-fix/) |
-| `ts` (without the review) | `urnmapper-ts:main` (`sha256:4cb2d5fa931a…`), Node 22.23.5 | `main` `a5b0a62` |
-| `ts-ms05` (with the review) | `urnmapper-ts:ms05` (`sha256:f9bf7f078e42…`), Node 22.23.5 | `ms05-review` `8a4e821` (later commits are scripts and docs) |
+| `ts` (without the review) | `urnmapper-ts:main` (`sha256:4cb2d5fa931a…`), Node 22.23.5 | `main` `8872a64` |
+| `ts-ms05` (with the review) | `urnmapper-ts:ms05` (`sha256:f9bf7f078e42…`), Node 22.23.5 | `ms05-review` `b021a23` (later commits are scripts and docs) |
 
 All three with their defaults: OpenTelemetry on (no collector, exports fail and are dropped), as in the Mac runs.
 
 ## Method
 
-The medium and large services' Linux method, added to `scripts/benchmark.sh` as opt-in flags (`ad43e92`):
+The medium and large services' Linux method, added to `scripts/benchmark.sh` as opt-in flags (`abb7a15`):
 
 - **Machine:** Linux amd64 workstation (6 cores / 12 threads, core N's sibling is N+6), Linux 7.0.0-43, Docker 29.1.3,
   cgroup v2, governor `powersave`. Desktop in use; `caseman-oracle` and
@@ -26,7 +26,7 @@ The medium and large services' Linux method, added to `scripts/benchmark.sh` as 
   (`WARMUP=180`), as for the medium service.
 - **Memory:** the container's cgroup: `memory.current` less `inactive_file` (what `docker stats` shows) sampled
   every 200 ms, and `memory.peak` (`cgroup_peak_mib`, cumulative over the container's life).
-- **Load gate:** `scripts/loadcheck.py` (the medium service's `8a312df` version, which also counts user.slice CPU)
+- **Load gate:** `scripts/loadcheck.py` (the medium service's `169d340` version, which also counts user.slice CPU)
   before the start-ups and every scenario, and alongside every measured run.
 
 ```sh

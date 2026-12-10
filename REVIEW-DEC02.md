@@ -1,6 +1,6 @@
 # Review of 1 December 2026 (revalidation): what was done
 
-The MS05 / COE02 revalidation of this port (reviewed `main` at `a78a5de`, 1 December 2026) raised two
+The MS05 / COE02 revalidation of this port (reviewed `main` at `b5bb015`, 1 December 2026) raised two
 medium findings and one low finding. All three are fixed on the `review-dec02` branch, which is then
 fast-forwarded into `main`. `parity` (the like-for-like port) is unchanged.
 
@@ -12,16 +12,16 @@ throughput has not been measured.
 
 | Finding | Severity | Commits | Result |
 |---|---|---|---|
-| Eviction loses the cache's protection against older in-flight requests | Medium | `8d3c8ce` | Ordering kept independently of the evictable entry until the URN's last call settles; the review's five-step sequence is a regression test |
-| Critical advisory in development tooling (`cross-spawn` 7.0.6) | Medium | `c7f6d0e` | `cross-spawn` 7.1.2; `npm audit` and `npm audit --omit=dev` both 0 vulnerabilities; CI runs both |
-| Instant validation not identical to the JDK parser | Low | `4cd91cc`, `60e91e4` | Negative year zero rejected; the resolved instant is range-checked; 728 values compared with the Java service's own Jackson, all agree |
+| Eviction loses the cache's protection against older in-flight requests | Medium | `8f76606` | Ordering kept independently of the evictable entry until the URN's last call settles; the review's five-step sequence is a regression test |
+| Critical advisory in development tooling (`cross-spawn` 7.0.6) | Medium | `b1b6022` | `cross-spawn` 7.1.2; `npm audit` and `npm audit --omit=dev` both 0 vulnerabilities; CI runs both |
+| Instant validation not identical to the JDK parser | Low | `b0d8fa7`, `2c64ea6` | Negative year zero rejected; the resolved instant is range-checked; 728 values compared with the Java service's own Jackson, all agree |
 
 ## Medium: eviction loses the cache's protection against older in-flight requests
 
 **Confirmed.** The new regression test, run against the previous service code, fails exactly as the
 review describes: step 5 is served from the cache (three backend calls, not four) with the old ID.
 
-**Done (`8d3c8ce`).** `CaseUrnMapperService` keeps a second map, `inFlight`, with one record per URN
+**Done (`8f76606`).** `CaseUrnMapperService` keeps a second map, `inFlight`, with one record per URN
 that has a backend call running: the number of running calls and the newest sequence number cached
 for that URN while they run. A result is cached only if its sequence is newer than both the cache
 entry's (if still present) and the record's. The record is removed in a `finally` when the URN's last
@@ -50,7 +50,7 @@ Tests (`test/cache.test.ts`, +4; backend replies are held promises released by t
 injection on Windows when spawning batch files), from `eslint` 10.16.0; `npm audit --omit=dev` was
 clean.
 
-**Done (`c7f6d0e`).** ESLint depends on `cross-spawn@^7.0.6`, which allows the patched 7.1.x, so
+**Done (`b1b6022`).** ESLint depends on `cross-spawn@^7.0.6`, which allows the patched 7.1.x, so
 `npm audit fix` updated the lockfile to `cross-spawn` 7.1.2; no other package changed and no
 `overrides` entry was needed.
 
@@ -66,7 +66,7 @@ clean.
 `+1000000000-12-31T23:59:59-01:00`, `-1000000000-01-01T00:00:00+01:00`) were accepted by the TS reader
 and rejected by the Java service, through its own Jackson and over HTTP.
 
-**Done (`4cd91cc`).** In `src/client/jackson-instant.ts`:
+**Done (`b0d8fa7`).** In `src/client/jackson-instant.ts`:
 
 - a year with a `-` sign and no non-zero digit (`-0000`, `-00000`) is rejected, as strict parsing does;
 - instead of checking the year alone, the resolved instant (date and time, the 24:00 roll-over to the
@@ -79,7 +79,7 @@ instant back into range (`+1000000001-01-01T00:00:00+01:00` is +1000000000-12-31
 year check rejected those, the new range check accepts them. `test/jackson-instant.test.ts` gained 35
 cases (19 accepted, 16 rejected), including the review's four.
 
-**Compared against Java (`60e91e4`).** The Java service reads `createdAt` with Jackson 3, which is more
+**Compared against Java (`2c64ea6`).** The Java service reads `createdAt` with Jackson 3, which is more
 lenient than `Instant.parse` (it trims, reads `""` as null, reads numeric strings as epoch seconds and
 rewrites a zero offset as `Z`), so the comparison is with what the service does, two ways. Details and
 output: [`parity-results/20261202-review-dec02/`](parity-results/20261202-review-dec02/).

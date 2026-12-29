@@ -6,7 +6,7 @@ after the cache, dependency and instant-parser fixes (Linux amd64, Docker 29.1, 
 | Service | Image |
 |---|---|
 | Java | `urnmapper-java:latest` (`f0b5558ad873`, built 30 November 2026): the image used for [the 30 November runs](../20261130-ms05/), `hmcts/service-cp-caseadmin-case-urn-mapper` at `037419c` with [`java-fix/`](../../java-fix/) applied; JDK 25.0.5, Spring Boot 4.1.0, jackson-databind 3.1.4 |
-| TS | `review-dec02` with the parser fix (`b0d8fa7`): `docker build -t urnmapper-ts:review-dec02 .`, telemetry off |
+| TS | `review-dec02` with the parser fix (`52b814d`): `docker build -t urnmapper-ts:review-dec02 .`, telemetry off |
 
 ## Live services: `review-dec02-paths.txt`, `review-dec02-backend.txt`
 
@@ -60,7 +60,7 @@ Jackson is more lenient than `Instant.parse`: on 29 of the 634 string values the
 trims, reads `""` as null, reads numeric strings as epoch seconds and rewrites a `+00`, `+0000` or
 `+00:00` offset as `Z`). TS follows Jackson, which is what the service uses.
 
-The parser before `b0d8fa7` disagreed with this Java verdict on 18 of these values: the review's
+The parser before `52b814d` disagreed with this Java verdict on 18 of these values: the review's
 four, the other negative-zero years, values just past `Instant.MIN` or `Instant.MAX` once the offset
 is applied, and four values with a year beyond ±1,000,000,000 that the offset brings back into range
 (Java accepts those; the old check on the year alone rejected them).

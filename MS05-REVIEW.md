@@ -2,10 +2,10 @@
 
 > **2 Dec 2026:** the revalidation of 1 December is answered in [REVIEW-DEC02.md](REVIEW-DEC02.md).
 >
-> **1 Dec 2026:** `ms05-review` was merged into `main`, so `main` is now the port with the review applied. The port as reviewed (`8872a64`) is on the `parity` branch and tagged `pre-review-main`; below, "`main`" means that reviewed version.
+> **1 Dec 2026:** `ms05-review` was merged into `main`, so `main` is now the port with the review applied. The port as reviewed (`043cc5f`) is on the `parity` branch and tagged `pre-review-main`; below, "`main`" means that reviewed version.
 
 The MS05 / COE02 code review of this TypeScript port (reviewed 23 November 2026, at `main` =
-`8872a64`) is applied on the `ms05-review` branch. `main` is unchanged, so the two can be compared:
+`043cc5f`) is applied on the `ms05-review` branch. `main` is unchanged, so the two can be compared:
 `main` is the port without the review, `ms05-review` with it.
 
 Work done 30 November 2026. Every finding and recommendation in the review is covered below, with the
@@ -15,21 +15,21 @@ commit, the evidence, and any change to parity with the Java service.
 
 | Review item | Severity | Commit | Result | Parity with Java |
 |---|---|---|---|---|
-| Production dependency advisories | High | `c8c8144` | `npm audit --omit=dev`: 0 vulnerabilities; CI fails on any | Unchanged |
-| Contract assurance overstated | Medium | `1ddfdb3` | Spec marks `caseUrn` and `error` nullable, documents 404/500/default; contract tests cover every status, the null paths and negative cases | Unchanged (spec follows Java) |
+| Production dependency advisories | High | `d4620ee` | `npm audit --omit=dev`: 0 vulnerabilities; CI fails on any | Unchanged |
+| Contract assurance overstated | Medium | `67f90ca` | Spec marks `caseUrn` and `error` nullable, documents 404/500/default; contract tests cover every status, the null paths and negative cases | Unchanged (spec follows Java) |
 | CI never ran | Medium | n/a (the finding was wrong) | Green runs existed on `main` at the reviewed SHA; branch runs green | n/a |
-| Instant validation gap | Low | `bd321a0` | `createdAt` read as Jackson reads it on the 87 values checked against Java (see [REVIEW-DEC02.md](REVIEW-DEC02.md) for four extreme values fixed later) | **Improved**: 32 differences on `main`, 0 now |
-| Early startup failures not FATAL-logged | Low | `ad0d5ce` | Handlers installed before config; startup failure logs FATAL, flushes, exits 1 | Unchanged |
-| Recommendation: cross-origin redirects keep `CJSCPPUID` | Known issue | `95a6051` | Redirects followed only within the backend's origin | **Deliberately differs** |
-| Recommendation: backend error details returned to callers | Known issue | `c8365b2` | 5xx and passed-through errors return the status text; detail logged under the `traceId` | **Deliberately differs** (message only) |
-| Recommendation: unbounded cache | Known issue | `b021a23` | 1-hour TTL, 10,000-entry LRU bound, both configurable | **Deliberately differs** (cache lifetime) |
-| Parity script not rerun | Verification gap | `9b7dabf`, `64b3f29` | Both scripts rerun against a live Java service for both branches | See [Parity](#parity-main-and-ms05-review) |
+| Instant validation gap | Low | `c31480e` | `createdAt` read as Jackson reads it on the 87 values checked against Java (see [REVIEW-DEC02.md](REVIEW-DEC02.md) for four extreme values fixed later) | **Improved**: 32 differences on `main`, 0 now |
+| Early startup failures not FATAL-logged | Low | `a92dc7e` | Handlers installed before config; startup failure logs FATAL, flushes, exits 1 | Unchanged |
+| Recommendation: cross-origin redirects keep `CJSCPPUID` | Known issue | `909ae20` | Redirects followed only within the backend's origin | **Deliberately differs** |
+| Recommendation: backend error details returned to callers | Known issue | `3cad886` | 5xx and passed-through errors return the status text; detail logged under the `traceId` | **Deliberately differs** (message only) |
+| Recommendation: unbounded cache | Known issue | `46841bd` | 1-hour TTL, 10,000-entry LRU bound, both configurable | **Deliberately differs** (cache lifetime) |
+| Parity script not rerun | Verification gap | `b91966d`, `c90658e` | Both scripts rerun against a live Java service for both branches | See [Parity](#parity-main-and-ms05-review) |
 
 ## Findings
 
 ### High: locked production dependencies contain known vulnerabilities
 
-**Done (`c8c8144`).** On 30 November `npm audit --omit=dev` on `main` reported undici 7.30.0 (high,
+**Done (`d4620ee`).** On 30 November `npm audit --omit=dev` on `main` reported undici 7.30.0 (high,
 eight advisories including the four the review cites), fastify 5.12.5 (moderate,
 GHSA-389g-gv7q-r4x8) and fast-uri (low, four advisories). The lockfile now has undici 7.30.2,
 fastify 5.12.8 and fast-uri 3.1.9 / 4.2.4, and the `package.json` floors are raised to the patched
@@ -47,7 +47,7 @@ undici and fastify releases.
 (for example `{"details":{},"error":null,"message":"Case urn must be between 1 and 30 alphanumerics",…}`).
 The port matches both, so the spec was wrong, not the port.
 
-**Done (`1ddfdb3`).** The local copy of the spec (`openapi/openapi-spec.yml`) now describes what the
+**Done (`67f90ca`).** The local copy of the spec (`openapi/openapi-spec.yml`) now describes what the
 service returns, rather than the responses being changed for existing clients:
 
 - `CaseMapperResponse.caseUrn` is `nullable: true` (still required);
@@ -77,8 +77,8 @@ reviewed SHA:
 
 | Commit | Run | Conclusion | Date |
 |---|---|---|---|
-| `8872a64` (reviewed) | 39572556096 | success | 21 October 2026 |
-| `9fa5d33` | 39281925059 | success | 19 October 2026 |
+| `043cc5f` (reviewed) | 39572556096 | success | 21 October 2026 |
+| `e0c5832` | 39281925059 | success | 19 October 2026 |
 
 `gh api repos/OWNER/REPO/commits/a5b0a62…/check-runs` returns one check run
 (`build`, success). The review says the API reported zero runs, so it was evidently looking at a
@@ -89,10 +89,10 @@ pushes to `main`). The branch's runs, all with the new audit step:
 
 | Commit | Run | Conclusion |
 |---|---|---|
-| `1ddfdb3` | 46474841058 | success |
-| `b021a23` (last code commit) | 46475858414 | success, all 11 steps including the Docker build |
-| `818d45a` | 46477010440 | failure: `format:check` caught a Vitest report committed by mistake |
-| `c4722d0` (removes it) | 46477044574 | success |
+| `67f90ca` | 46474841058 | success |
+| `46841bd` (last code commit) | 46475858414 | success, all 11 steps including the Docker build |
+| `4e9126d` | 46477010440 | failure: `format:check` caught a Vitest report committed by mistake |
+| `6f77baf` (removes it) | 46477044574 | success |
 
 The last push (this document) runs the same workflow; see the Actions tab for its result.
 
@@ -101,7 +101,7 @@ which this work was not to change; the repository owner should enable it.
 
 ### Low: "Jackson-equivalent" instant validation has an edge-case gap
 
-**Verified against Java, then done (`bd321a0`).** The review's two probes were right: Java rejects
+**Verified against Java, then done (`c31480e`).** The review's two probes were right: Java rejects
 `2025-02-29T00:00:00Z` and `2026-02-30T00:00:00Z`, the port accepted them. Probing more values found
 the old reader (a shape regex plus `Date.parse`) disagreed with Java on 32 of 87 `createdAt` values,
 in both directions:
@@ -128,7 +128,7 @@ empty string, numeric string, epoch decimal).
 
 ### Low: fatal startup handling does not cover early startup failures
 
-**Confirmed and done (`ad0d5ce`).** On `main`, `SERVER_PORT=abc` prints an unstructured Node stack
+**Confirmed and done (`a92dc7e`).** On `main`, `SERVER_PORT=abc` prints an unstructured Node stack
 trace to stderr (`Error: Invalid port: abc` at `loadConfig`) and no log line.
 
 `server.ts` now creates the async log destination and a bootstrap logger, installs the
@@ -150,14 +150,14 @@ The review's recommendation is to fix these before using the port as a reference
 `main` so that responses stayed identical to Java; on `ms05-review` they are fixed, and parity with
 Java is deliberately broken where needed.
 
-**Cross-origin redirects forwarded `CJSCPPUID` (`95a6051`).** The client now follows redirects
+**Cross-origin redirects forwarded `CJSCPPUID` (`909ae20`).** The client now follows redirects
 itself (301, 302, 303, 307, 308, up to 5, as before) but only when the new URL has the backend's
 scheme, host and port. A redirect elsewhere, or a sixth redirect, fails the lookup with a 500 and the
 other host is never contacted; the reason is logged. The undici redirect interceptor is no longer
 used. Evidence: the parity script's redirect probe (`REDIRECT java: status 200, other host called,
 CJSCPPUID resent` / `REDIRECT ts: status 500, other host not called`) and two new tests.
 
-**Backend error details returned to callers (`c8365b2`).** `HttpError` gained an `expose` flag
+**Backend error details returned to callers (`3cad886`).** `HttpError` gained an `expose` flag
 (default: 4xx only). The error handler returns the exception message only for exposed errors (an
 invalid URN, an invalid `refresh`, Fastify's own 4xx) and the unknown-route 404; for everything else
 the message is the HTTP status text (`Internal Server Error`, `Not Found`, `Service Unavailable`).
@@ -166,7 +166,7 @@ messages) is still logged by `GlobalExceptionHandler` with the same `traceId` as
 support can find it. Status codes and the body shape (`details`, `error`, `message`, `timestamp`,
 `traceId`) are unchanged.
 
-**Unbounded per-process cache (`b021a23`).** Entries expire after `CACHE_TTL_SECONDS` (default 3600)
+**Unbounded per-process cache (`46841bd`).** Entries expire after `CACHE_TTL_SECONDS` (default 3600)
 and the cache holds at most `CACHE_MAX_ENTRIES` (default 10,000), evicting the least recently used
 (a `Map` re-inserted on each hit). 10,000 entries measured at about 2.4 MiB of heap (250 bytes each).
 The sequence guard against a slow lookup overwriting a newer refresh is unchanged; a `refresh=true`
@@ -183,8 +183,8 @@ Raw output and set-up: [`parity-results/20261130-ms05/`](parity-results/20261130
 
 | | `npm run parity` (routes) | `npm run parity:backend` (116 backend replies) | Cross-origin redirect |
 |---|---|---|---|
-| `main` (`8872a64`) | 18/18 match | 77 match; 7 message only; **32 differ** | Followed, `CJSCPPUID` resent (as Java) |
-| `ms05-review` (`b021a23`) | 18/18 match | 50 match; 66 message only; **0 differ** | **Refused** (500); Java follows and resends |
+| `main` (`043cc5f`) | 18/18 match | 77 match; 7 message only; **32 differ** | Followed, `CJSCPPUID` resent (as Java) |
+| `ms05-review` (`46841bd`) | 18/18 match | 50 match; 66 message only; **0 differ** | **Refused** (500); Java follows and resends |
 
 "Message only" means the status, content type and every body field except `message` match.
 
@@ -258,7 +258,7 @@ Run locally on Linux amd64 (Node 22.22.1, Docker 29.1), 30 November 2026:
   the mapping and the backend received `CJSCPPUID` and a `traceparent` carrying the caller's trace id;
   an invalid URN returned the 400 body; it ran as UID/GID 1000; `docker stop` (SIGTERM) logged the
   shutdown and exited 0, not OOM-killed; `SERVER_PORT=abc` logged FATAL `Failed to start` and exited 1.
-- GitHub Actions on the branch: green at `b021a23` and `c4722d0`; one docs commit failed the format gate (above).
+- GitHub Actions on the branch: green at `46841bd` and `6f77baf`; one docs commit failed the format gate (above).
 - Parity: above.
 
 Benchmarks have not been rerun for this branch. The changes that could affect them are the cache
